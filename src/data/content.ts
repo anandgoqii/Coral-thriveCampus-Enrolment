@@ -1,12 +1,18 @@
 import { Language, PolicyKey } from '../types/programme';
+import heroStudentsImg from '../assets/images/hero_coral_students_1796897652803.jpg';
+import introClassroomImg from '../assets/images/intro_campus_learning_1796897654249.jpg';
+import pillarHabitsImg from '../assets/images/pillar_healthy_habits_1796897654105.jpg';
+import pillarMindImg from '../assets/images/pillar_calm_mind_1796897653924.jpg';
+import pillarRoutinesImg from '../assets/images/pillar_daily_routines_1796897654729.jpg';
+import parentHomeImg from '../assets/images/parent_child_home_1796897654821.jpg';
 
 export const ASSETS = {
-  heroStudents: '/src/assets/images/hero_coral_students_1796897652803.jpg',
-  introClassroom: '/src/assets/images/intro_campus_learning_1796897654249.jpg',
-  pillarHabits: '/src/assets/images/pillar_healthy_habits_1796897654105.jpg',
-  pillarMind: '/src/assets/images/pillar_calm_mind_1796897653924.jpg',
-  pillarRoutines: '/src/assets/images/pillar_daily_routines_1796897654729.jpg',
-  parentHome: '/src/assets/images/parent_child_home_1796897654821.jpg',
+  heroStudents: heroStudentsImg,
+  introClassroom: introClassroomImg,
+  pillarHabits: pillarHabitsImg,
+  pillarMind: pillarMindImg,
+  pillarRoutines: pillarRoutinesImg,
+  parentHome: parentHomeImg,
 } as const;
 
 export const SUPPORT_PHONE = '+966 500 308 102';

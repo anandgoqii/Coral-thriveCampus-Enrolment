@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { EnrolmentState, Language } from './types/programme';
 import { Header } from './components/Header';
@@ -16,8 +16,11 @@ import { ParentExperience } from './components/ParentExperience';
 import { PrivacySection } from './components/PrivacySection';
 import { PricingSection } from './components/PricingSection';
 import { FAQAccordion } from './components/FAQAccordion';
-import { EnrolmentWizard } from './components/EnrolmentWizard';
 import { Footer } from './components/Footer';
+
+const EnrolmentWizard = lazy(() =>
+  import('./components/EnrolmentWizard').then((m) => ({ default: m.EnrolmentWizard }))
+);
 
 const STORAGE_KEY = 'coral_thrivecampus_enrolment_v2';
 
@@ -121,13 +124,21 @@ export default function App() {
 
         <main>
           {isEnrolmentView ? (
-            <EnrolmentWizard
-              lang={lang}
-              state={enrolmentState}
-              onChange={setEnrolmentState}
-              onExitEnrolment={handleExitEnrolment}
-              onResetEnrolment={handleResetEnrolment}
-            />
+            <Suspense
+              fallback={
+                <div className="mx-auto max-w-3xl px-4 py-20 text-center text-sm font-medium text-[#5A6478]">
+                  {lang === 'ar' ? 'جارٍ التحميل...' : 'Loading...'}
+                </div>
+              }
+            >
+              <EnrolmentWizard
+                lang={lang}
+                state={enrolmentState}
+                onChange={setEnrolmentState}
+                onExitEnrolment={handleExitEnrolment}
+                onResetEnrolment={handleResetEnrolment}
+              />
+            </Suspense>
           ) : (
             <>
               <HeroSection lang={lang} onStartEnrolment={handleStartEnrolment} />
