@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coral × thriveCampus — Student Wellbeing Programme</title>
+<meta name="claude:search" content="A bilingual English and Arabic enrolment landing page for a school student wellbeing programme. Parents read about three habit pillars, a section on how the game of points, streaks and rewards works, pricing and FAQs, then enrol their child through a three-step form. Blue, red and white school brochure style with an EN/Arabic toggle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+  :root{
+    /* THEME: Coral International School palette, sampled from coralschool.edu.sa homepage screenshot */
+    --forest:#0359AE; --forest-deep:#023E7A; --green:#0359AE; --gold:#FB001F;
+    --on-dark:#D9E6F6; --brand-accent:#FB001F;
+    --forest-rgb:3,89,174; --gold-rgb:251,0,31; --green-rgb:3,89,174;
+    --cream:#E7F0FD; --cream-light:#F5F8FD;
+    --dark:#1E2A3B; --mute:#5A6478; --white:#FFFFFF;
+    --border:#DCE5F0; --danger:#B13232; --ok:#2E7D32;
+    --radius:14px; --radius-sm:8px;
+    --shadow:0 2px 8px rgba(var(--forest-rgb),.06);
+    --shadow-lg:0 12px 36px rgba(var(--forest-rgb),.12);
+    --ff-en:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    --ff-ar:"Cairo","SF Arabic","Noto Sans Arabic","Arial Unicode MS",Arial,sans-serif;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--cream-light);color:var(--dark);font-family:var(--ff-en);line-height:1.5;-webkit-font-smoothing:antialiased}
+  html[lang="ar"] body{font-family:var(--ff-ar)}
+  html[lang="ar"] .lang-en{display:none !important}
+  html[lang="en"] .lang-ar{display:none !important}
+  img{max-width:100%;display:block}
+
+  /* ================== TOP BAR (brand + lang toggle) ================== */
+  .topbar{background:var(--forest);color:var(--white)}
+  .topbar-inner{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brands{display:flex;align-items:center;gap:14px}
+  .brand-pill{background:rgba(255,255,255,.08);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--on-dark)}
+  .brand-x{color:var(--gold);font-weight:700}
+  .brand-name{font-weight:700;letter-spacing:.2px}
+  .brand-thrive{color:var(--brand-accent)}
+  .lang-toggle{display:inline-flex;background:rgba(255,255,255,.08);border-radius:999px;padding:4px;gap:2px}
+  .lang-btn{background:transparent;color:var(--on-dark);border:none;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px;letter-spacing:.3px}
+  .lang-btn.active{background:var(--gold);color:var(--white)}
+
+  /* ================== LAYOUT ================== */
+  .container{max-width:1100px;margin:0 auto;padding:40px 20px}
+  .view{display:none;animation:fade .25s ease-out}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ================== HERO ================== */
+  .hero{background:linear-gradient(135deg,var(--forest) 0%,var(--forest-deep) 100%);color:var(--white);padding:60px 20px;border-radius:0}
+  .hero-inner{max-width:1100px;margin:0 auto;text-align:center}
+  .hero .kicker{display:inline-block;padding:6px 14px;background:rgba(var(--gold-rgb),.15);color:var(--gold);border-radius:999px;font-size:12px;letter-spacing:.8px;font-weight:700;text-transform:uppercase;margin-bottom:22px}
+  .hero h1{font-size:44px;font-weight:800;margin:0 0 16px;line-height:1.15}
+  .hero p.lead{font-size:18px;color:var(--on-dark);max-width:720px;margin:0 auto 32px}
+  .hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border-radius:999px;font-weight:700;border:none;cursor:pointer;font-size:15px;transition:transform .15s,box-shadow .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--gold);color:var(--white)}
+  .btn-primary:hover{box-shadow:0 8px 20px rgba(var(--gold-rgb),.3)}
+  .btn-ghost{background:transparent;color:var(--white);border:1.5px solid rgba(255,255,255,.3)}
+  .btn-ghost:hover{background:rgba(255,255,255,.08)}
+  .btn-secondary{background:var(--forest);color:var(--white)}
+  .btn-secondary:hover{background:var(--green)}
+  .btn-outline{background:transparent;color:var(--forest);border:1.5px solid var(--forest)}
+  .btn-outline:hover{background:var(--cream)}
+  .btn-block{width:100%}
+  .btn-link{background:transparent;border:none;color:var(--green);text-decoration:underline;cursor:pointer;padding:6px 10px;font-weight:600}
+
+  /* ================== TRUST ROW ================== */
+  .trust-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+  .trust-chip{background:rgba(255,255,255,.08);color:var(--on-dark);padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600}
+
+  /* ================== SECTION ================== */
+  .section{padding:72px 20px}
+  .section-inner{max-width:1100px;margin:0 auto}
+  .section h2{font-size:32px;color:var(--forest);margin:0 0 8px;font-weight:800}
+  .section .eyebrow{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
+  .section p.subhead{color:var(--mute);font-size:17px;max-width:720px;margin:0 0 40px}
+
+  /* ================== GAME STRIP ================== */
+  .game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:8px}
+  .game{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:20px}
+  .game-icon{flex:none;width:46px;height:46px;border-radius:12px;background:rgba(var(--gold-rgb),.18);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .game h3{margin:0 0 4px;font-size:17px;color:var(--white);font-weight:700}
+  .game p{margin:0;color:var(--on-dark);font-size:14.5px}
+  .strip-close{margin:36px auto 0;text-align:center}
+  .strip-close .tag{font-size:20px;font-weight:700;color:var(--white);margin:0 0 4px}
+  .strip-close .tag-sub{color:var(--on-dark);margin:0}
+  .hero-price{margin-top:16px;color:var(--on-dark);font-size:14px}
+  .hero-price strong{color:var(--white)}
+  .pillar .pillar-tag{display:inline-block;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--green);background:rgba(var(--green-rgb),.08);padding:4px 10px;border-radius:999px}
+
+  /* ================== PILLAR CARDS ================== */
+  .pillar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .pillar{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+  .pillar:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+  .pillar-icon{width:48px;height:48px;background:var(--cream);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;font-size:22px}
+  .pillar h3{font-size:19px;color:var(--forest);margin:0 0 8px;font-weight:700}
+  .pillar p{color:var(--mute);margin:0;font-size:14.5px}
+
+  /* ================== AUDIENCE SPLIT (Students · Parents · Teachers · Staff) ================== */
+  .audience-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:40px}
+  .audience{background:var(--cream-light);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+  .audience .role{font-size:12px;letter-spacing:1.2px;font-weight:700;color:var(--gold);text-transform:uppercase}
+  .audience h4{font-size:17px;color:var(--forest);margin:4px 0 10px}
+  .audience p{color:var(--dark);font-size:14px;margin:0}
+
+  /* ================== FAQ ================== */
+  .faq-item{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;overflow:hidden}
+  .faq-q{padding:16px 20px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:600;color:var(--forest);user-select:none}
+  .faq-q::after{content:"+";font-size:22px;color:var(--gold);font-weight:700;transition:transform .2s}
+  .faq-item.open .faq-q::after{transform:rotate(45deg)}
+  .faq-a{padding:0 20px;max-height:0;overflow:hidden;color:var(--mute);font-size:14.5px;transition:max-height .25s,padding .25s}
+  .faq-item.open .faq-a{padding:0 20px 18px;max-height:500px}
+
+  /* ================== ENROLMENT PROGRESS ================== */
+  .enrol-wrap{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:36px;max-width:780px;margin:30px auto 0;box-shadow:var(--shadow)}
+  .progress{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;gap:8px}
+  .step{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;font-weight:600;flex:1;min-width:0}
+  .step .dot{width:30px;height:30px;border-radius:50%;background:var(--cream);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mute);flex-shrink:0}
+  .step.done .dot{background:var(--green);color:var(--white);border-color:var(--green)}
+  .step.active .dot{background:var(--gold);color:var(--white);border-color:var(--gold)}
+  .step.active{color:var(--forest)}
+  .step.done{color:var(--green)}
+  .step-line{flex:0 0 20px;height:2px;background:var(--border)}
+  .step-line.done{background:var(--green)}
+  .step-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  h3.step-title{color:var(--forest);font-size:24px;margin:0 0 6px;font-weight:700}
+  p.step-sub{color:var(--mute);margin:0 0 24px;font-size:14.5px}
+
+  /* ================== FORMS ================== */
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--forest);margin-bottom:6px}
+  .field input,.field select{width:100%;padding:12px 14px;font-size:15px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--white);font-family:inherit;transition:border-color .15s}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(var(--green-rgb),.08)}
+  html[lang="ar"] .field input,html[lang="ar"] .field select{text-align:right}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.field-row{grid-template-columns:1fr}}
+  .hint{font-size:12px;color:var(--mute);margin-top:6px}
+
+  /* Child card */
+  .child-card{background:var(--cream-light);border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px;margin-bottom:14px;position:relative}
+  .child-card .remove{position:absolute;top:10px;inset-inline-end:10px;background:transparent;border:none;color:var(--danger);cursor:pointer;font-size:14px;font-weight:600}
+  .child-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .child-head h4{margin:0;font-size:15px;color:var(--forest)}
+
+  .add-another{background:transparent;border:1.5px dashed var(--border);color:var(--green);width:100%;padding:14px;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;margin-top:6px}
+  .add-another:hover{border-color:var(--green);background:var(--cream)}
+
+  /* ================== CONSENT ================== */
+  .consent-box{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius-sm);padding:22px;max-height:360px;overflow-y:auto;margin-bottom:18px;font-size:14px;color:var(--dark);line-height:1.7}
+  .consent-box h4{color:var(--forest);margin:0 0 12px;font-size:16px}
+  .consent-box ul{margin:8px 0;padding-inline-start:20px}
+  .consent-box li{margin-bottom:6px}
+  .check-row{display:flex;gap:10px;align-items:flex-start;padding:14px;background:var(--cream-light);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;cursor:pointer}
+  .check-row input{margin-top:3px;cursor:pointer;flex-shrink:0;width:18px;height:18px;accent-color:var(--green)}
+  .check-row label{font-size:14px;color:var(--dark);cursor:pointer;line-height:1.5;flex:1}
+  .check-row strong{color:var(--forest)}
+
+  /* ================== PAYMENT ================== */
+  .pay-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:24px}
+  .pay-method{border:2px solid var(--border);border-radius:var(--radius-sm);padding:14px;cursor:pointer;text-align:center;background:var(--white);transition:border-color .15s,transform .15s}
+  .pay-method:hover{border-color:var(--green);transform:translateY(-2px)}
+  .pay-method.selected{border-color:var(--gold);background:var(--cream-light);box-shadow:0 0 0 3px rgba(var(--gold-rgb),.08)}
+  .pay-method .pay-logo{height:28px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--forest);font-size:14px;margin-bottom:6px}
+  .pay-method .pay-name{font-size:11px;font-weight:600;color:var(--mute)}
+  .pay-method.selected .pay-name{color:var(--forest)}
+
+  .order-summary{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px;margin-bottom:24px}
+  .order-row{display:flex;justify-content:space-between;padding:8px 0;font-size:14px}
+  .order-row.total{border-top:1.5px solid var(--border);padding-top:14px;margin-top:8px;font-weight:700;color:var(--forest);font-size:17px}
+  .vat-note{font-size:11px;color:var(--mute);text-align:end;margin-top:4px}
+
+  /* ================== BUTTONS ROW ================== */
+  .actions{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+  .actions .btn{flex:1;min-width:140px}
+
+  /* ================== CONFIRMATION ================== */
+  .confirm-card{text-align:center;padding:48px 28px}
+  .confirm-icon{width:80px;height:80px;background:var(--ok);color:var(--white);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:20px}
+  .confirm-card h3{color:var(--forest);font-size:28px;margin:0 0 10px}
+  .confirm-card p{color:var(--mute);font-size:15px;max-width:520px;margin:0 auto 24px}
+  .next-steps{background:var(--cream-light);border-radius:var(--radius-sm);padding:22px;max-width:520px;margin:0 auto;text-align:start}
+  .next-steps h4{color:var(--forest);margin:0 0 12px;font-size:15px}
+  .next-steps ol{margin:0;padding-inline-start:20px;color:var(--dark);font-size:14px}
+  .next-steps li{margin-bottom:8px}
+
+  /* ================== FOOTER ================== */
+  footer{background:var(--forest);color:var(--white);padding:40px 20px;margin-top:60px;text-align:center;font-size:13px}
+  footer a{color:var(--white);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+  footer .cr{font-size:12px;margin-top:10px}
+
+  /* ================== UTIL ================== */
+  .error-msg{color:var(--danger);font-size:13px;margin-top:6px;display:none}
+  .error-msg.show{display:block}
+  .field.error input{border-color:var(--danger)}
+
+  @media(max-width:640px){
+    .hero h1{font-size:30px}
+    .hero p.lead{font-size:16px}
+    .section{padding:48px 16px}
+    .section h2{font-size:24px}
+    .enrol-wrap{padding:22px}
+    .step-label{display:none}
+    .step-line{flex:1}
+  }
+
+  /* ===== Coral theme overrides ===== */
+  .topbar{background:var(--white);color:var(--dark);border-bottom:1px solid var(--border);box-shadow:0 2px 10px rgba(var(--forest-rgb),.06)}
+  .brand-pill{background:var(--cream);color:var(--forest)}
+  .brand-name{color:var(--dark)}
+  .lang-toggle{background:var(--white);border:1px solid var(--border)}
+  .lang-btn{color:var(--mute)}
+  .lang-btn.active{background:var(--forest);color:var(--white)}
+  .hero{background:linear-gradient(135deg,var(--forest) 0%,var(--forest-deep) 100%)}
+  .hero .kicker{background:rgba(255,255,255,.14);color:var(--white);border:1px solid rgba(255,255,255,.25)}
+  .hero h1{letter-spacing:-.5px}
+  .btn-primary{box-shadow:0 6px 18px rgba(var(--gold-rgb),.28)}
+  .btn-primary:hover{background:#D9001B}
+  .section h2{letter-spacing:-.3px}
+  .pillar-icon{background:var(--cream)}
+  .game-icon{background:rgba(255,255,255,.14)}
+  .game{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+  .eyebrow.on-dark{color:var(--on-dark) !important}
+  .audience .role{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<!-- ================ TOP BAR ================ -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brands">
+      <span class="brand-pill lang-en">Coral International School</span>
+      <span class="brand-pill lang-ar">مدرسة كورال العالمية</span>
+      <span class="brand-x">×</span>
+      <span class="brand-name">thrive<span class="brand-thrive">Campus</span></span>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" data-lang="ar" onclick="setLang('ar')">عربي</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================ VIEW: LANDING / HERO ================ -->
+<section class="view active" id="view-landing">
+  <div class="hero">
+    <div class="hero-inner">
+      <span class="kicker lang-en">A NEW CORAL INITIATIVE · ACADEMIC YEAR 2026–27</span>
+      <span class="kicker lang-ar">مبادرة جديدة من كورال · العام الدراسي 2026–27</span>
+
+      <h1 class="lang-en">Their future starts with<br>today's habits.</h1>
+      <h1 class="lang-ar">مستقبلهم يبدأ بعادات اليوم.</h1>
+
+      <p class="lead lang-en">Coral International School and GOQii are introducing <strong>thriveCampus</strong>, which turns healthy living into a game your child actually wants to play. Students earn points, build streaks and unlock rewards for the small daily habits that shape a healthier body, a calmer mind and a steadier routine.</p>
+      <p class="lead lang-ar">تقدّم مدرسة كورال العالمية وشركة GOQii برنامج <strong>thriveCampus</strong>، الذي يحوّل الحياة الصحية إلى لعبة يحبّ طفلك أن يلعبها. يكسب الطلاب النقاط، ويبنون سلاسل الإنجاز، ويفتحون المكافآت مقابل عادات يومية صغيرة تصنع جسماً أصحّ وعقلاً أهدأ وروتيناً أكثر انتظاماً.</p>
+
+      <div class="hero-ctas">
+        <button class="btn btn-primary" onclick="go('enrol-1')">
+          <span class="lang-en">Enrol my child →</span>
+          <span class="lang-ar">← تسجيل طفلي</span>
+        </button>
+        <button class="btn btn-ghost" onclick="go('learn')">
+          <span class="lang-en">Know the programme</span>
+          <span class="lang-ar">تعرّف على البرنامج</span>
+        </button>
+      </div>
+
+      <div class="trust-row">
+        <span class="trust-chip lang-en">✦ XPRIZE Healthspan Participant</span>
+        <span class="trust-chip lang-ar">✦ مشارك في XPRIZE Healthspan</span>
+        <span class="trust-chip lang-en">✦ Arabic-first · Saudi-data-resident</span>
+        <span class="trust-chip lang-ar">✦ عربي أولاً · البيانات داخل المملكة</span>
+        <span class="trust-chip lang-en">✦ PDPL-compliant</span>
+        <span class="trust-chip lang-ar">✦ متوافق مع نظام PDPL</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 Pillars -->
+  <div class="section" style="background:var(--cream-light)">
+    <div class="section-inner">
+      <div class="eyebrow lang-en">Going beyond the grades</div>
+      <div class="eyebrow lang-ar">أبعد من الدرجات</div>
+      <h2 class="lang-en">Three pillars. One daily routine.</h2>
+      <h2 class="lang-ar">ثلاث ركائز. روتين يومي واحد.</h2>
+      <p class="subhead lang-en">Every healthy choice earns points. Every day in a row grows the streak. They'll never miss a streak — now it's a healthy one.</p>
+      <p class="subhead lang-ar">كل خيار صحي يكسب نقاطاً، وكل يوم متواصل يطيل السلسلة. لن يفوّتوا سلسلة أبداً — لكنها هذه المرة سلسلة صحية.</p>
+
+      <div class="pillar-grid">
+        <div class="pillar">
+          <div class="pillar-icon">🌱</div>
+          <h3 class="lang-en">Healthy daily habits</h3>
+          <h3 class="lang-ar">عادات يومية صحية</h3>
+          <p class="lang-en">Sleep, movement, nutrition and mindfulness — built through gamified streaks, not lectures.</p>
+          <p class="lang-ar">النوم والحركة والتغذية واليقظة الذهنية — تُبنى عبر سلاسل مُلعَّبة لا محاضرات.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">💚</div>
+          <h3 class="lang-en">A calmer, stronger mind</h3>
+          <h3 class="lang-ar">عقل أهدأ وأقوى</h3>
+          <p class="lang-en">Simple daily check-ins and CBT-informed tools that help students understand their feelings and bounce back from tough days.</p>
+          <p class="lang-ar">تسجيلات يومية بسيطة وأدوات مستوحاة من العلاج المعرفي السلوكي تساعد الطلاب على فهم مشاعرهم وتجاوز الأيام الصعبة.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">🌙</div>
+          <h3 class="lang-en">Routines that set them up to win</h3>
+          <h3 class="lang-ar">روتين يصنع النجاح</h3>
+          <p class="lang-en">Better sleep and a steady daily rhythm, so students start each day rested, organised and ready to focus.</p>
+          <p class="lang-ar">نوم أفضل وإيقاع يومي منتظم، ليبدأ الطلاب كل يوم مرتاحين ومنظّمين ومستعدين للتركيز.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game strip -->
+  <div class="section" style="background:var(--forest);color:var(--white)">
+    <div class="section-inner">
+      <h2 class="lang-en" style="color:var(--white)">Healthy, played like a game</h2>
+      <h2 class="lang-ar" style="color:var(--white)">الصحة… بروح اللعب</h2>
+      <p class="subhead lang-en" style="color:var(--on-dark)">Kids already love points, levels and streaks. thriveCampus puts that same energy behind habits that matter, so staying healthy feels like winning.</p>
+      <p class="subhead lang-ar" style="color:var(--on-dark)">يحبّ الأطفال النقاط والمستويات وسلاسل الإنجاز. ويوجّه thriveCampus هذا الحماس نحو عادات تصنع الفرق، فتصبح الصحة شعوراً بالفوز.</p>
+      <div class="game-grid" id="game-grid"></div>
+      <div class="strip-close">
+        <p class="tag lang-en">📘 Ready to learn, not to scroll.</p>
+        <p class="tag lang-ar">📘 جاهز للتعلّم لا للتمرير.</p>
+        <p class="tag-sub lang-en">Students arrive rested, focused and full of energy.</p>
+        <p class="tag-sub lang-ar">يصل الطلاب إلى الفصل مرتاحين ومركّزين ومفعمين بالطاقة.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Who it's for -->
+  <div class="section">
+    <div class="section-inner">
+      <div class="eyebrow lang-en">A whole-family model</div>
+      <div class="eyebrow lang-ar">نموذج للعائلة بأكملها</div>
+      <h2 class="lang-en">Students at the center. Everyone around them.</h2>
+      <h2 class="lang-ar">الطالب في المركز. والجميع من حوله.</h2>
+
+      <div class="audience-grid">
+        <div class="audience">
+          <div class="role lang-en">THE STUDENT</div>
+          <div class="role lang-ar">الطالب</div>
+          <h4 class="lang-en">From distracted to driven</h4>
+          <h4 class="lang-ar">من التشتّت إلى الاندفاع</h4>
+          <p class="lang-en">A gamified daily app with points, healthy streaks, badges, mood check-ins and Wellness Buddies.</p>
+          <p class="lang-ar">تطبيق يومي مُلعَّب مع النقاط، وسلاسل إنجاز صحية، وشارات، وتسجيل للمزاج، ورفاق العافية.</p>
+        </div>
+        <div class="audience">
+          <div class="role lang-en">THE PARENT</div>
+          <div class="role lang-ar">ولي الأمر</div>
+          <h4 class="lang-en">From anxiety to peace of mind</h4>
+          <h4 class="lang-ar">من القلق إلى راحة البال</h4>
+          <p class="lang-en">A weekly snapshot of their habits, streaks and wins. Transparent consent controls. Nothing seen without your approval.</p>
+          <p class="lang-ar">لقطة أسبوعية لعاداتهم وسلاسل إنجازهم ونجاحاتهم. ضوابط موافقة شفافة. لا شيء يُشاهَد دون موافقتك.</p>
+        </div>
+        <div class="audience">
+          <div class="role lang-en">THE TEACHER</div>
+          <div class="role lang-ar">المعلم</div>
+          <h4 class="lang-en">From overwhelmed to in command</h4>
+          <h4 class="lang-ar">من الإرهاق إلى السيطرة</h4>
+          <p class="lang-en">Class-level wellbeing view. One-tap shout-outs and class challenges to reinforce positive behaviour.</p>
+          <p class="lang-ar">لوحة عافية الصف. تحفيزات بضغطة واحدة وتحديات صفية لتعزيز السلوك الإيجابي.</p>
+        </div>
+        <div class="audience">
+          <div class="role lang-en">THE SCHOOL</div>
+          <div class="role lang-ar">المدرسة</div>
+          <h4 class="lang-en">From running a school to leading an institution</h4>
+          <h4 class="lang-ar">من إدارة مدرسة إلى قيادة مؤسسة</h4>
+          <p class="lang-en">Board-ready reports. Real-time dashboards. Vision 2030 alignment.</p>
+          <p class="lang-ar">تقارير جاهزة للمجلس. لوحات فورية. توافق مع رؤية 2030.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pricing + CTA -->
+  <div class="section" style="background:var(--forest);color:var(--white)">
+    <div class="section-inner" style="text-align:center">
+      <div class="eyebrow on-dark" style="color:var(--on-dark)" >
+        <span class="lang-en">The offer</span>
+        <span class="lang-ar">العرض</span>
+      </div>
+      <h2 style="color:var(--white)" class="lang-en">SAR 150 per student · per year</h2>
+      <h2 style="color:var(--white)" class="lang-ar">150 ريالاً سعودياً لكل طالب سنوياً</h2>
+      <p class="lang-en" style="color:var(--on-dark);max-width:600px;margin:0 auto 10px;font-size:16px">Less than one textbook, for a whole year of healthier habits. The full app, points, badges and rewards, mood check-ins and the parent portal are all included.</p>
+      <p class="lang-ar" style="color:var(--on-dark);max-width:600px;margin:0 auto 10px;font-size:16px">أقل من تكلفة كتاب مدرسي واحد، مقابل عام كامل من العادات الصحية. التطبيق الكامل، والنقاط والشارات والمكافآت، وتسجيل المزاج، وبوابة ولي الأمر — كلها مشمولة.</p>
+      <p class="lang-en" style="color:var(--on-dark);font-size:12px;margin-bottom:28px">Excluding VAT. Parent-opt-in. Never mandatory.</p>
+      <p class="lang-ar" style="color:var(--on-dark);font-size:12px;margin-bottom:28px">غير شامل ضريبة القيمة المضافة. بموافقة ولي الأمر. اختياري دائماً.</p>
+
+      <button class="btn btn-primary" onclick="go('enrol-1')">
+        <span class="lang-en">Start enrolment →</span>
+        <span class="lang-ar">← ابدأ التسجيل</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="section">
+    <div class="section-inner">
+      <div class="eyebrow lang-en">Frequently asked questions</div>
+      <div class="eyebrow lang-ar">الأسئلة الشائعة</div>
+      <h2 class="lang-en">What parents ask first</h2>
+      <h2 class="lang-ar">ما يسأل عنه أولياء الأمور أولاً</h2>
+      <div style="margin-top:28px" id="faq-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ VIEW: LEARN (DEEPER DIVE) ================ -->
+<section class="view" id="view-learn">
+  <div class="container">
+    <button class="btn-link" onclick="go('landing')">
+      <span class="lang-en">← Back to home</span>
+      <span class="lang-ar">→ العودة للرئيسية</span>
+    </button>
+
+    <h1 style="color:var(--forest);margin:16px 0 8px" class="lang-en">Know the programme</h1>
+    <h1 style="color:var(--forest);margin:16px 0 8px" class="lang-ar">تعرّف على البرنامج</h1>
+    <p style="color:var(--mute);font-size:17px;margin-bottom:36px" class="lang-en">How thriveCampus works at Coral — from the day your child opens the app to the weekly snapshot you'll receive as a parent.</p>
+    <p style="color:var(--mute);font-size:17px;margin-bottom:36px" class="lang-ar">كيف يعمل thriveCampus في كورال — من اللحظة التي يفتح فيها طفلك التطبيق إلى اللقطة الأسبوعية التي تصلك كولي أمر.</p>
+
+    <!-- Day in the life -->
+    <h3 style="color:var(--forest);font-size:22px;margin-bottom:16px" class="lang-en">A day in the life</h3>
+    <h3 style="color:var(--forest);font-size:22px;margin-bottom:16px" class="lang-ar">يوم في البرنامج</h3>
+
+    <div style="display:grid;gap:14px;margin-bottom:40px">
+      <div class="audience">
+        <div class="role">1</div>
+        <h4 class="lang-en">Morning check-in</h4>
+        <h4 class="lang-ar">تسجيل الحضور الصباحي</h4>
+        <p class="lang-en">Your child opens the app, logs their wake-up time and sleep, and sees today's points target and current streak.</p>
+        <p class="lang-ar">يفتح طفلك التطبيق، يسجّل وقت استيقاظه ونومه، ويرى هدف النقاط لليوم وسلسلة إنجازه الحالية.</p>
+      </div>
+      <div class="audience">
+        <div class="role">2</div>
+        <h4 class="lang-en">During the school day</h4>
+        <h4 class="lang-ar">خلال اليوم الدراسي</h4>
+        <p class="lang-en">Movement, meals on time, water and a 3-minute breathing break, each logged with a tap and each worth points. Teachers can send one-tap shout-outs.</p>
+        <p class="lang-ar">الحركة، والوجبات في وقتها، وشرب الماء، واستراحة تنفّس لمدة 3 دقائق، تُسجَّل كلها بضغطة وتكسب كلها نقاطاً. ويمكن للمعلمين إرسال تحفيزات بضغطة واحدة.</p>
+      </div>
+      <div class="audience">
+        <div class="role">3</div>
+        <h4 class="lang-en">After school</h4>
+        <h4 class="lang-ar">بعد المدرسة</h4>
+        <p class="lang-en">A quick mood check-in, short age-appropriate wellness content, and a class challenge or quest to work on with friends.</p>
+        <p class="lang-ar">تسجيل سريع للمزاج، ومحتوى صحي قصير يناسب العمر، وتحدٍّ صفي أو مهمة ينجزها مع أصدقائه.</p>
+      </div>
+      <div class="audience">
+        <div class="role">4</div>
+        <h4 class="lang-en">Evening wind-down</h4>
+        <h4 class="lang-ar">الاستعداد للنوم مساءً</h4>
+        <p class="lang-en">Plan tomorrow, brush, screens down and a steady bedtime. One more day on the streak.</p>
+        <p class="lang-ar">التخطيط للغد، وتنظيف الأسنان، وإبعاد الشاشات، وموعد نوم ثابت. يوم جديد يُضاف إلى السلسلة.</p>
+      </div>
+      <div class="audience">
+        <div class="role">5</div>
+        <h4 class="lang-en">End of the week — the parent snapshot</h4>
+        <h4 class="lang-ar">نهاية الأسبوع — لقطة ولي الأمر</h4>
+        <p class="lang-en">You receive a weekly holistic snapshot. Not surveillance — a conversation starter you can use at the dinner table.</p>
+        <p class="lang-ar">تصلك لقطة أسبوعية شاملة. ليست مراقبة — بل بداية حوار يمكنك استخدامها على مائدة العشاء.</p>
+      </div>
+    </div>
+
+    <!-- Privacy / Safety -->
+    <div style="background:var(--cream);border-radius:var(--radius);padding:28px;margin-bottom:40px">
+      <div class="eyebrow lang-en">Privacy by design</div>
+      <div class="eyebrow lang-ar">الخصوصية بتصميم أصيل</div>
+      <h3 style="color:var(--forest);margin:6px 0 16px" class="lang-en">What the school sees — and what it never sees</h3>
+      <h3 style="color:var(--forest);margin:6px 0 16px" class="lang-ar">ما تراه المدرسة — وما لا تراه أبداً</h3>
+      <ul style="color:var(--dark);font-size:15px;line-height:1.8;margin:0;padding-inline-start:20px">
+        <li class="lang-en">Coral leadership sees <strong>cohort-level trends only</strong> — never individual child data without appropriate consent.</li>
+        <li class="lang-ar">ترى قيادة كورال <strong>اتجاهات على مستوى الفوج فقط</strong> — لا بيانات فردية للطالب دون الموافقة المناسبة.</li>
+        <li class="lang-en">Mental-health screening data is governed by <strong>age-tiered rules</strong>. For adolescents, student consent is required.</li>
+        <li class="lang-ar">تخضع بيانات فحص الصحة النفسية لـ<strong>قواعد متدرّجة حسب العمر</strong>. وفي المراحل العليا تُشترط موافقة الطالب.</li>
+        <li class="lang-en">All data is hosted <strong>inside the Kingdom of Saudi Arabia</strong> in full compliance with PDPL.</li>
+        <li class="lang-ar">جميع البيانات مُستضافة <strong>داخل المملكة العربية السعودية</strong> بامتثال كامل لنظام حماية البيانات (PDPL).</li>
+        <li class="lang-en"><strong>Zero third-party sharing</strong> for advertising, marketing or resale. Ever.</li>
+        <li class="lang-ar"><strong>لا مشاركة مع أي طرف ثالث</strong> لأغراض إعلانية أو تسويقية أو إعادة بيع. أبداً.</li>
+        <li class="lang-en">You can <strong>withdraw consent at any time</strong>, and a pro-rata refund is handled under the published refund policy.</li>
+        <li class="lang-ar"><strong>يمكنك إلغاء الموافقة في أي وقت</strong>، ويُعالَج استرداد تناسبي وفق سياسة الاسترداد المنشورة.</li>
+      </ul>
+    </div>
+
+    <div style="text-align:center">
+      <button class="btn btn-primary" onclick="go('enrol-1')">
+        <span class="lang-en">Ready to enrol →</span>
+        <span class="lang-ar">← جاهز للتسجيل</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ================ VIEW: ENROL STEP 1 — Child identification ================ -->
+<section class="view" id="view-enrol-1">
+  <div class="container">
+    <button class="btn-link" onclick="go('landing')">
+      <span class="lang-en">← Back to home</span>
+      <span class="lang-ar">→ العودة للرئيسية</span>
+    </button>
+
+    <div class="enrol-wrap">
+      <div class="progress" id="progress-1">
+        <div class="step active"><div class="dot">1</div><span class="step-label"><span class="lang-en">Child details</span><span class="lang-ar">بيانات الطفل</span></span></div>
+        <div class="step-line"></div>
+        <div class="step"><div class="dot">2</div><span class="step-label"><span class="lang-en">Parent consent</span><span class="lang-ar">موافقة ولي الأمر</span></span></div>
+        <div class="step-line"></div>
+        <div class="step"><div class="dot">3</div><span class="step-label"><span class="lang-en">Payment</span><span class="lang-ar">الدفع</span></span></div>
+      </div>
+
+      <h3 class="step-title lang-en">Who are we enrolling?</h3>
+      <h3 class="step-title lang-ar">من سنسجّل في البرنامج؟</h3>
+      <p class="step-sub lang-en">Start by telling us about yourself, then add each child you wish to enrol.</p>
+      <p class="step-sub lang-ar">ابدأ بتعريفنا بنفسك، ثم أضِف كل طفل ترغب بتسجيله.</p>
+
+      <form id="form1" onsubmit="submitStep1(event)">
+        <h4 style="color:var(--forest);font-size:14px;margin:8px 0 14px">
+          <span class="lang-en">YOUR DETAILS (PARENT / GUARDIAN)</span>
+          <span class="lang-ar">بياناتك (ولي الأمر / الوصي)</span>
+        </h4>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="lang-en">Full name</label>
+            <label class="lang-ar">الاسم الكامل</label>
+            <input type="text" id="parent-name" required>
+          </div>
+          <div class="field">
+            <label class="lang-en">Relationship to child</label>
+            <label class="lang-ar">صلة القرابة بالطفل</label>
+            <select id="parent-relation" required>
+              <option value=""><span>—</span></option>
+              <option value="father" data-en="Father" data-ar="الأب">Father / الأب</option>
+              <option value="mother" data-en="Mother" data-ar="الأم">Mother / الأم</option>
+              <option value="guardian" data-en="Legal guardian" data-ar="الوصي القانوني">Legal guardian / الوصي القانوني</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="lang-en">Mobile (Saudi number)</label>
+            <label class="lang-ar">الجوال (رقم سعودي)</label>
+            <input type="tel" id="parent-mobile" placeholder="05XXXXXXXX" pattern="05[0-9]{8}" required>
+            <div class="hint lang-en">We use this for WhatsApp confirmation and help-desk.</div>
+            <div class="hint lang-ar">نستخدمه لتأكيد واتساب والدعم الفني.</div>
+          </div>
+          <div class="field">
+            <label class="lang-en">Email</label>
+            <label class="lang-ar">البريد الإلكتروني</label>
+            <input type="email" id="parent-email" required>
+          </div>
+        </div>
+
+        <h4 style="color:var(--forest);font-size:14px;margin:24px 0 10px">
+          <span class="lang-en">YOUR CHILD(REN)</span>
+          <span class="lang-ar">أطفالك</span>
+        </h4>
+
+        <div id="children-list">
+          <!-- child cards injected here -->
+        </div>
+
+        <button type="button" class="add-another" onclick="addChild()">
+          <span class="lang-en">+ Add another child</span>
+          <span class="lang-ar">+ إضافة طفل آخر</span>
+        </button>
+
+        <div class="actions">
+          <button type="button" class="btn btn-outline" onclick="go('landing')">
+            <span class="lang-en">Cancel</span>
+            <span class="lang-ar">إلغاء</span>
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <span class="lang-en">Continue →</span>
+            <span class="lang-ar">← متابعة</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================ VIEW: ENROL STEP 2 — Consent ================ -->
+<section class="view" id="view-enrol-2">
+  <div class="container">
+    <div class="enrol-wrap">
+      <div class="progress">
+        <div class="step done"><div class="dot">✓</div><span class="step-label"><span class="lang-en">Child details</span><span class="lang-ar">بيانات الطفل</span></span></div>
+        <div class="step-line done"></div>
+        <div class="step active"><div class="dot">2</div><span class="step-label"><span class="lang-en">Parent consent</span><span class="lang-ar">موافقة ولي الأمر</span></span></div>
+        <div class="step-line"></div>
+        <div class="step"><div class="dot">3</div><span class="step-label"><span class="lang-en">Payment</span><span class="lang-ar">الدفع</span></span></div>
+      </div>
+
+      <h3 class="step-title lang-en">Parental consent</h3>
+      <h3 class="step-title lang-ar">موافقة ولي الأمر</h3>
+      <p class="step-sub lang-en">Please read the consent statement carefully. You can revoke consent at any time.</p>
+      <p class="step-sub lang-ar">يرجى قراءة إقرار الموافقة بعناية. يمكنك إلغاء الموافقة في أي وقت.</p>
+
+      <div class="consent-box">
+        <div class="lang-en">
+          <h4>Consent to enrol your child in GOQii thriveCampus</h4>
+          <p>As the parent or legal guardian of the child(ren) listed above, I voluntarily consent to their enrolment in the thriveCampus programme offered by Coral International School in partnership with GOQii Health Arabia Company (CR 7055540277). I understand and agree that:</p>
+          <ul>
+            <li><strong>Voluntary participation.</strong> This programme is a parent-opt-in offering. Neither the school nor GOQii may compel my child to participate.</li>
+            <li><strong>Data handling.</strong> My child's personal data will be processed in full compliance with the Saudi Personal Data Protection Law (PDPL) and hosted inside the Kingdom.</li>
+            <li><strong>School visibility.</strong> Coral leadership sees cohort-level engagement and wellbeing trends — never my child's individual data without the appropriate consent.</li>
+            <li><strong>Mental-health data.</strong> Access to mental-health screening data is tiered by age. For adolescents, student consent is required for certain views.</li>
+            <li><strong>No third-party sharing.</strong> Personal data is never shared with third parties for advertising, marketing or resale.</li>
+            <li><strong>Revocation.</strong> I may withdraw my consent at any time via the app, by email, or by contacting the school. A pro-rata refund will be processed under the published refund policy.</li>
+            <li><strong>Safeguarding.</strong> Any clinical concern identified through the programme will be escalated to Coral's school counsellor under the agreed clinical pathway.</li>
+            <li><strong>Pricing.</strong> The programme fee is SAR 150 per enrolled student per academic year, excluding VAT.</li>
+          </ul>
+        </div>
+        <div class="lang-ar" dir="rtl">
+          <h4>الموافقة على تسجيل طفلك في GOQii thriveCampus</h4>
+          <p>بصفتي ولي الأمر أو الوصي القانوني على الطفل/الأطفال المذكورين أعلاه، أوافق طوعاً على تسجيلهم في برنامج thriveCampus الذي تقدّمه مدرسة كورال العالمية بالشراكة مع شركة GOQii للصحة العربية (سجل تجاري 7055540277). أقرّ بأنني فهمت ووافقت على ما يلي:</p>
+          <ul>
+            <li><strong>المشاركة الطوعية.</strong> هذا البرنامج اختياري بموافقة ولي الأمر. لا يحق للمدرسة ولا لـ GOQii إلزام طفلي بالمشاركة.</li>
+            <li><strong>معالجة البيانات.</strong> ستُعالَج بيانات طفلي الشخصية بامتثال كامل لنظام حماية البيانات الشخصية السعودي (PDPL) وتُستضاف داخل المملكة.</li>
+            <li><strong>ما تراه المدرسة.</strong> ترى قيادة كورال اتجاهات المشاركة والعافية على مستوى الفوج — لا بيانات طفلي الفردية دون الموافقة المناسبة.</li>
+            <li><strong>بيانات الصحة النفسية.</strong> الوصول إلى بيانات فحص الصحة النفسية متدرّج حسب العمر. وفي المراحل العليا تُشترط موافقة الطالب للوصول إلى بعض العروض.</li>
+            <li><strong>لا مشاركة مع أطراف ثالثة.</strong> لا تُشارَك البيانات الشخصية أبداً مع أطراف ثالثة لأغراض إعلانية أو تسويقية أو إعادة بيع.</li>
+            <li><strong>الإلغاء.</strong> يمكنني إلغاء الموافقة في أي وقت عبر التطبيق أو البريد الإلكتروني أو بالتواصل مع المدرسة. يُعالَج استرداد تناسبي وفق سياسة الاسترداد المنشورة.</li>
+            <li><strong>الحماية.</strong> يتم تصعيد أي قلق إكلينيكي يُكتشف من خلال البرنامج إلى مرشد المدرسة في كورال وفق المسار الإكلينيكي المتّفق عليه.</li>
+            <li><strong>السعر.</strong> رسوم البرنامج 150 ريالاً سعودياً لكل طالب مسجّل عن كل عام دراسي، غير شاملة ضريبة القيمة المضافة.</li>
+          </ul>
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="consent-main">
+        <span class="lang-en"><strong>I have read and agreed</strong> to the consent statement above, and I confirm I am the parent or legal guardian of the child(ren) being enrolled.</span>
+        <span class="lang-ar"><strong>قرأتُ ووافقتُ</strong> على إقرار الموافقة أعلاه، وأؤكد أنني ولي الأمر أو الوصي القانوني على الطفل/الأطفال الذين سيتم تسجيلهم.</span>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" id="consent-communications">
+        <span class="lang-en">I agree to receive programme-related communications from Coral and GOQii via email and WhatsApp.</span>
+        <span class="lang-ar">أوافق على استلام مراسلات متعلقة بالبرنامج من كورال و GOQii عبر البريد الإلكتروني وواتساب.</span>
+      </label>
+
+      <div class="error-msg" id="consent-error">
+        <span class="lang-en">Please tick the consent checkbox to continue.</span>
+        <span class="lang-ar">يرجى تحديد مربع الموافقة للمتابعة.</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-outline" onclick="go('enrol-1')">
+          <span class="lang-en">← Back</span>
+          <span class="lang-ar">رجوع →</span>
+        </button>
+        <button class="btn btn-primary" onclick="submitStep2()">
+          <span class="lang-en">Continue to payment →</span>
+          <span class="lang-ar">← المتابعة إلى الدفع</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ VIEW: ENROL STEP 3 — Payment ================ -->
+<section class="view" id="view-enrol-3">
+  <div class="container">
+    <div class="enrol-wrap">
+      <div class="progress">
+        <div class="step done"><div class="dot">✓</div><span class="step-label"><span class="lang-en">Child details</span><span class="lang-ar">بيانات الطفل</span></span></div>
+        <div class="step-line done"></div>
+        <div class="step done"><div class="dot">✓</div><span class="step-label"><span class="lang-en">Parent consent</span><span class="lang-ar">موافقة ولي الأمر</span></span></div>
+        <div class="step-line done"></div>
+        <div class="step active"><div class="dot">3</div><span class="step-label"><span class="lang-en">Payment</span><span class="lang-ar">الدفع</span></span></div>
+      </div>
+
+      <h3 class="step-title lang-en">Payment</h3>
+      <h3 class="step-title lang-ar">الدفع</h3>
+      <p class="step-sub lang-en">Choose a payment method. Your child's account is activated the moment payment is confirmed.</p>
+      <p class="step-sub lang-ar">اختر طريقة الدفع. يُفعَّل حساب طفلك فور تأكيد الدفع.</p>
+
+      <!-- Order summary -->
+      <div class="order-summary" id="order-summary">
+        <!-- rendered dynamically -->
+      </div>
+
+      <!-- Payment methods -->
+      <h4 style="color:var(--forest);font-size:14px;margin:12px 0">
+        <span class="lang-en">PAYMENT METHOD</span>
+        <span class="lang-ar">طريقة الدفع</span>
+      </h4>
+      <div class="pay-methods" id="pay-methods">
+        <div class="pay-method selected" data-method="mada" onclick="selectPay(this)">
+          <div class="pay-logo">mada</div>
+          <div class="pay-name lang-en">Mada card</div>
+          <div class="pay-name lang-ar">بطاقة مدى</div>
+        </div>
+        <div class="pay-method" data-method="apple" onclick="selectPay(this)">
+          <div class="pay-logo"> Pay</div>
+          <div class="pay-name lang-en">Apple Pay</div>
+          <div class="pay-name lang-ar">Apple Pay</div>
+        </div>
+        <div class="pay-method" data-method="card" onclick="selectPay(this)">
+          <div class="pay-logo">VISA</div>
+          <div class="pay-name lang-en">Credit / Debit card</div>
+          <div class="pay-name lang-ar">بطاقة ائتمان / خصم</div>
+        </div>
+        <div class="pay-method" data-method="school" onclick="selectPay(this)">
+          <div class="pay-logo">🏫</div>
+          <div class="pay-name lang-en">Pay via school finance</div>
+          <div class="pay-name lang-ar">الدفع عبر مالية المدرسة</div>
+        </div>
+      </div>
+
+      <!-- Card fields (shown for mada/card) -->
+      <div id="card-fields">
+        <div class="field">
+          <label class="lang-en">Card number</label>
+          <label class="lang-ar">رقم البطاقة</label>
+          <input type="text" placeholder="•••• •••• •••• ••••" maxlength="19" autocomplete="cc-number">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="lang-en">Expiry (MM/YY)</label>
+            <label class="lang-ar">انتهاء (شهر/سنة)</label>
+            <input type="text" placeholder="MM / YY" maxlength="7">
+          </div>
+          <div class="field">
+            <label class="lang-en">CVV</label>
+            <label class="lang-ar">CVV</label>
+            <input type="text" placeholder="•••" maxlength="4">
+          </div>
+        </div>
+        <div class="field">
+          <label class="lang-en">Name on card</label>
+          <label class="lang-ar">الاسم على البطاقة</label>
+          <input type="text" autocomplete="cc-name">
+        </div>
+      </div>
+
+      <!-- School finance notice (hidden by default) -->
+      <div id="school-notice" style="display:none;background:var(--cream-light);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-top:4px;font-size:14px;color:var(--dark)">
+        <p class="lang-en" style="margin:0 0 8px"><strong>Pay via Coral school finance office</strong> — you have 7 working days from today to settle the fee at the school's finance office. Your child's account is reserved and activated once Coral confirms payment.</p>
+        <p class="lang-ar" style="margin:0 0 8px"><strong>الدفع عبر مالية المدرسة</strong> — لديك 7 أيام عمل من اليوم لسداد الرسوم في مكتب مالية المدرسة. يُحجز حساب طفلك ويُفعَّل بمجرد تأكيد كورال للدفع.</p>
+      </div>
+
+      <div style="margin-top:14px;text-align:center;color:var(--mute);font-size:12px">
+        <span class="lang-en">🔒 Secured by Saudi PCI-DSS compliant gateway · ZATCA-compliant tax invoice emailed instantly</span>
+        <span class="lang-ar">🔒 مُؤمَّن عبر بوابة متوافقة مع PCI-DSS السعودي · فاتورة ضريبية متوافقة مع هيئة الزكاة والضريبة تُرسَل فوراً</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-outline" onclick="go('enrol-2')">
+          <span class="lang-en">← Back</span>
+          <span class="lang-ar">رجوع →</span>
+        </button>
+        <button class="btn btn-primary" onclick="submitPayment()" id="pay-btn">
+          <span class="lang-en">Pay now</span>
+          <span class="lang-ar">ادفع الآن</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ VIEW: CONFIRMATION ================ -->
+<section class="view" id="view-confirm">
+  <div class="container">
+    <div class="enrol-wrap confirm-card">
+      <div class="confirm-icon">✓</div>
+      <h3 class="lang-en">Welcome to thriveCampus!</h3>
+      <h3 class="lang-ar">أهلاً بك في thriveCampus!</h3>
+      <p class="lang-en">Your enrolment is confirmed. A receipt has been sent to your email and a welcome message to your WhatsApp.</p>
+      <p class="lang-ar">تم تأكيد تسجيلك. أُرسلت الفاتورة إلى بريدك الإلكتروني ورسالة الترحيب إلى واتساب.</p>
+
+      <div class="next-steps">
+        <h4 class="lang-en">What happens next</h4>
+        <h4 class="lang-ar">ماذا يحدث الآن</h4>
+        <ol class="lang-en">
+          <li>You will receive a tax invoice (ZATCA-compliant) by email within a few minutes.</li>
+          <li>On <strong>Programme Launch Day</strong>, your child will install the app during class — no setup required at home.</li>
+          <li>Your first weekly parent snapshot arrives at the end of launch week.</li>
+          <li>Any question? Reach the bilingual help-desk at <strong>+966 500 308 102</strong> or on WhatsApp.</li>
+        </ol>
+        <ol class="lang-ar">
+          <li>ستصلك فاتورة ضريبية (متوافقة مع هيئة الزكاة والضريبة) عبر البريد خلال دقائق.</li>
+          <li>في <strong>يوم إطلاق البرنامج</strong>، سيثبّت طفلك التطبيق داخل الفصل — لا حاجة لأي إعداد في المنزل.</li>
+          <li>تصلك أول لقطة أسبوعية لولي الأمر في نهاية أسبوع الإطلاق.</li>
+          <li>أي سؤال؟ تواصل مع الدعم الفني ثنائي اللغة على <strong>+966 500 308 102</strong> أو عبر واتساب.</li>
+        </ol>
+      </div>
+
+      <div style="margin-top:28px">
+        <button class="btn btn-outline" onclick="restart()">
+          <span class="lang-en">Enrol another child</span>
+          <span class="lang-ar">تسجيل طفل آخر</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ FOOTER ================ -->
+<footer>
+  <div>
+    <span class="lang-en">An initiative by Coral International School · powered by GOQii thriveCampus</span>
+    <span class="lang-ar">مبادرة من مدرسة كورال العالمية · مدعومة بـ GOQii thriveCampus</span>
+  </div>
+  <div class="cr">
+    <span class="lang-en">GOQii Health Arabia Company · CR 7055540277 · Licensed by the Ministry of Commerce, Kingdom of Saudi Arabia</span>
+    <span class="lang-ar">شركة GOQii للصحة العربية · سجل تجاري 7055540277 · مرخّصة من وزارة التجارة بالمملكة العربية السعودية</span>
+  </div>
+  <div style="margin-top:14px;font-size:13px">
+    <span class="lang-en">
+      <a href="#" onclick="go('learn');return false;">About the programme</a> · <a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Refund policy</a> · <a href="#">Help desk</a>
+    </span>
+    <span class="lang-ar">
+      <a href="#" onclick="go('learn');return false;">عن البرنامج</a> · <a href="#">الخصوصية</a> · <a href="#">الشروط</a> · <a href="#">سياسة الاسترداد</a> · <a href="#">الدعم الفني</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+// ============================================================================
+// STATE
+// ============================================================================
+const state = {
+  lang: 'en',
+  children: [],
+  payMethod: 'mada',
+  parent: {},
+  FEE: 150, // SAR per student per year
+};
+
+// ============================================================================
+// LANGUAGE TOGGLE
+// ============================================================================
+function setLang(lang){
+  state.lang = lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+  // Render parts that depend on language (order summary)
+  renderOrderSummary();
+}
+
+// ============================================================================
+// ROUTING
+// ============================================================================
+function go(view){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ============================================================================
+// FAQ (built from a dict)
+// ============================================================================
+const FAQS = [
+  { q_en: "Is the programme compulsory?", q_ar: "هل البرنامج إلزامي؟",
+    a_en: "No. thriveCampus is a parent-opt-in offering. Neither the school nor GOQii may compel any student to participate.",
+    a_ar: "لا. thriveCampus اختياري بموافقة ولي الأمر. لا تستطيع المدرسة ولا GOQii إلزام أي طالب بالمشاركة." },
+  { q_en: "How much does it cost?", q_ar: "كم تبلغ التكلفة؟",
+    a_en: "SAR 150 per enrolled student per academic year (excluding VAT). There is nothing else to pay — the app, points, badges and rewards, mood check-ins and the parent portal are all included.",
+    a_ar: "150 ريالاً سعودياً لكل طالب مُسجّل عن كل عام دراسي (غير شامل ضريبة القيمة المضافة). لا رسوم إضافية. التطبيق، والنقاط والشارات والمكافآت، وتسجيل المزاج، وبوابة ولي الأمر — كلها مشمولة." },
+  { q_en: "Is the Mind pillar therapy?", q_ar: "هل ركيزة العقل علاج نفسي؟",
+    a_en: "No. Mood check-ins and CBT-informed techniques are everyday wellbeing tools, not therapy or diagnosis. If a concern comes up, it goes to Coral's school counsellor under the agreed safeguarding pathway.",
+    a_ar: "لا. تسجيل المزاج والتقنيات المستوحاة من العلاج المعرفي السلوكي أدوات عافية يومية، وليست علاجاً أو تشخيصاً. وإذا ظهر ما يستدعي الاهتمام، يُحال إلى المرشد الطلابي في كورال وفق مسار الحماية المتفق عليه." },
+  { q_en: "Where is my child's data stored?", q_ar: "أين تُحفَظ بيانات طفلي؟",
+    a_en: "All personal data is hosted inside the Kingdom of Saudi Arabia in full compliance with the Personal Data Protection Law (PDPL).",
+    a_ar: "تُستضاف جميع البيانات الشخصية داخل المملكة العربية السعودية بامتثال كامل لنظام حماية البيانات الشخصية (PDPL)." },
+  { q_en: "Can I withdraw after enrolling?", q_ar: "هل يمكنني إلغاء التسجيل لاحقاً؟",
+    a_en: "Yes — at any time. Consent is fully revocable and a pro-rata refund is processed under the published refund policy.",
+    a_ar: "نعم — في أي وقت. الموافقة قابلة للإلغاء بالكامل، ويُعالَج استرداد تناسبي وفق سياسة الاسترداد المنشورة." },
+  { q_en: "How much screen time does this add?", q_ar: "كم يضيف هذا من وقت الشاشة؟",
+    a_en: "About 5–10 minutes a day. It swaps aimless scrolling for short, rewarding moments that build healthy habits.",
+    a_ar: "نحو 5–10 دقائق يومياً. يستبدل التمرير العشوائي بلحظات قصيرة ومُجزية تبني عادات صحية." },
+  { q_en: "Who is GOQii?", q_ar: "من هي GOQii؟",
+    a_en: "GOQii is a global preventive-healthcare and wellness company operating in the Kingdom as GOQii Health Arabia Company (CR 7055540277), licensed by the Ministry of Commerce and designed for KSA schools (Arabic-first).",
+    a_ar: "GOQii شركة عالمية للرعاية الصحية الوقائية والعافية، تعمل في المملكة باسم شركة GOQii للصحة العربية (سجل تجاري 7055540277)، مرخّصة من وزارة التجارة ومُصمَّمة للمدارس السعودية (عربي أولاً)." },
+];
+
+const GAME = [
+  { i:"🪙", t_en:"Earn points", t_ar:"اكسب النقاط", d_en:"Every glass of water, every check-in, every early night pays off.", d_ar:"كل كوب ماء، وكل تسجيل للمزاج، وكل نوم مبكر له مكافأته." },
+  { i:"🔥", t_en:"Build healthy streaks", t_ar:"ابنِ سلاسل صحية", d_en:"Day after day, the streak grows, and so does the habit.", d_ar:"يوماً بعد يوم تطول السلسلة، وتترسّخ العادة." },
+  { i:"🏅", t_en:"Unlock badges and quests", t_ar:"افتح الشارات والمهمات", d_en:"Missions and milestones that give every week something to aim for.", d_ar:"مهمات وإنجازات تمنح كل أسبوع هدفاً جديداً." },
+  { i:"🎁", t_en:"Spend in the reward store", t_ar:"اصرف في متجر المكافآت", d_en:"Points turn into real rewards chosen by the school.", d_ar:"تتحوّل النقاط إلى مكافآت حقيقية تختارها المدرسة." },
+];
+function renderGame(){
+  const g = document.getElementById('game-grid');
+  if (!g) return;
+  g.innerHTML = GAME.map(x => `
+    <div class="game">
+      <div class="game-icon">${x.i}</div>
+      <div>
+        <h3><span class="lang-en">${x.t_en}</span><span class="lang-ar">${x.t_ar}</span></h3>
+        <p><span class="lang-en">${x.d_en}</span><span class="lang-ar">${x.d_ar}</span></p>
+      </div>
+    </div>`).join('');
+}
+
+function renderFAQs(){
+  const list = document.getElementById('faq-list');
+  list.innerHTML = FAQS.map((f, i) => `
+    <div class="faq-item" onclick="this.classList.toggle('open')">
+      <div class="faq-q">
+        <span class="lang-en">${f.q_en}</span>
+        <span class="lang-ar">${f.q_ar}</span>
+      </div>
+      <div class="faq-a">
+        <span class="lang-en">${f.a_en}</span>
+        <span class="lang-ar">${f.a_ar}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================================
+// CHILDREN — add / remove
+// ============================================================================
+function addChild(){
+  const id = 'child-' + Date.now();
+  state.children.push({id});
+  renderChildren();
+}
+
+function removeChild(id){
+  state.children = state.children.filter(c => c.id !== id);
+  renderChildren();
+}
+
+function renderChildren(){
+  const wrap = document.getElementById('children-list');
+  wrap.innerHTML = state.children.map((c, i) => `
+    <div class="child-card" data-id="${c.id}">
+      ${state.children.length > 1 ? `
+        <button type="button" class="remove" onclick="removeChild('${c.id}')">
+          <span class="lang-en">× Remove</span>
+          <span class="lang-ar">× إزالة</span>
+        </button>` : ''}
+      <div class="child-head">
+        <h4>
+          <span class="lang-en">Child ${i + 1}</span>
+          <span class="lang-ar">الطفل ${i + 1}</span>
+        </h4>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="lang-en">Child's full name</label>
+          <label class="lang-ar">اسم الطفل الكامل</label>
+          <input type="text" required data-field="name">
+        </div>
+        <div class="field">
+          <label class="lang-en">Section</label>
+          <label class="lang-ar">القسم</label>
+          <select required data-field="section">
+            <option value="">—</option>
+            <option value="boys" data-en="Boys Section" data-ar="قسم البنين">Boys / قسم البنين</option>
+            <option value="girls" data-en="Girls Section" data-ar="قسم البنات">Girls / قسم البنات</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="lang-en">Grade</label>
+          <label class="lang-ar">الصف</label>
+          <select required data-field="grade">
+            <option value="">—</option>
+            ${[5,6,7,8,9,10,11,12].map(g => `<option value="${g}">Grade ${g} / الصف ${g}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label class="lang-en">Date of birth</label>
+          <label class="lang-ar">تاريخ الميلاد</label>
+          <input type="date" required data-field="dob">
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================================
+// STEP 1 submit
+// ============================================================================
+function submitStep1(e){
+  e.preventDefault();
+  state.parent = {
+    name: document.getElementById('parent-name').value.trim(),
+    relation: document.getElementById('parent-relation').value,
+    mobile: document.getElementById('parent-mobile').value.trim(),
+    email: document.getElementById('parent-email').value.trim(),
+  };
+  // Capture children from DOM
+  const cards = document.querySelectorAll('#children-list .child-card');
+  if (cards.length === 0) {
+    alert(state.lang === 'ar' ? 'يرجى إضافة طفل واحد على الأقل' : 'Please add at least one child.');
+    return;
+  }
+  const kids = [];
+  let valid = true;
+  cards.forEach(card => {
+    const data = {id: card.dataset.id};
+    card.querySelectorAll('[data-field]').forEach(inp => {
+      data[inp.dataset.field] = inp.value;
+      if (!inp.value) valid = false;
+    });
+    kids.push(data);
+  });
+  if (!valid){
+    alert(state.lang === 'ar' ? 'يرجى إكمال بيانات كل طفل' : 'Please complete every child\'s details.');
+    return;
+  }
+  state.children = kids;
+  go('enrol-2');
+}
+
+// ============================================================================
+// STEP 2 submit
+// ============================================================================
+function submitStep2(){
+  const mainOK = document.getElementById('consent-main').checked;
+  const err = document.getElementById('consent-error');
+  if (!mainOK){
+    err.classList.add('show');
+    return;
+  }
+  err.classList.remove('show');
+  renderOrderSummary();
+  go('enrol-3');
+}
+
+// ============================================================================
+// PAYMENT — render summary + handle selection
+// ============================================================================
+function renderOrderSummary(){
+  const el = document.getElementById('order-summary');
+  if (!el) return;
+  const count = state.children.length;
+  const subtotal = count * state.FEE;
+  const vat = subtotal * 0.15;
+  const total = subtotal + vat;
+
+  const rows = state.children.map((c, i) => `
+    <div class="order-row">
+      <span>${state.lang === 'ar' ? `الطفل ${i+1}` : `Child ${i+1}`} ${c.name ? '— ' + c.name : ''}</span>
+      <span>SAR ${state.FEE.toLocaleString()}</span>
+    </div>
+  `).join('');
+
+  el.innerHTML = `
+    <h4 style="margin:0 0 8px;color:var(--forest);font-size:14px">
+      ${state.lang === 'ar' ? 'ملخص الطلب' : 'Order summary'}
+    </h4>
+    ${rows}
+    <div class="order-row">
+      <span>${state.lang === 'ar' ? 'المجموع الفرعي' : 'Subtotal'} (${count} × SAR ${state.FEE})</span>
+      <span>SAR ${subtotal.toLocaleString()}</span>
+    </div>
+    <div class="order-row">
+      <span>${state.lang === 'ar' ? 'ضريبة القيمة المضافة (15%)' : 'VAT (15%)'}</span>
+      <span>SAR ${vat.toFixed(2)}</span>
+    </div>
+    <div class="order-row total">
+      <span>${state.lang === 'ar' ? 'المجموع' : 'Total'}</span>
+      <span>SAR ${total.toFixed(2)}</span>
+    </div>
+    <div class="vat-note">${state.lang === 'ar' ? 'الفاتورة الضريبية تُرسَل فوراً بعد الدفع' : 'Tax invoice emailed instantly after payment'}</div>
+  `;
+}
+
+function selectPay(el){
+  document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  state.payMethod = el.dataset.method;
+  // Show/hide fields
+  const cardFields = document.getElementById('card-fields');
+  const schoolNotice = document.getElementById('school-notice');
+  const payBtn = document.getElementById('pay-btn');
+  if (state.payMethod === 'school'){
+    cardFields.style.display = 'none';
+    schoolNotice.style.display = 'block';
+    payBtn.querySelector('.lang-en').textContent = 'Confirm & reserve';
+    payBtn.querySelector('.lang-ar').textContent = 'تأكيد والحجز';
+  } else if (state.payMethod === 'apple'){
+    cardFields.style.display = 'none';
+    schoolNotice.style.display = 'none';
+    payBtn.querySelector('.lang-en').textContent = ' Pay';
+    payBtn.querySelector('.lang-ar').textContent = ' Pay';
+  } else {
+    cardFields.style.display = 'block';
+    schoolNotice.style.display = 'none';
+    payBtn.querySelector('.lang-en').textContent = 'Pay now';
+    payBtn.querySelector('.lang-ar').textContent = 'ادفع الآن';
+  }
+}
+
+function submitPayment(){
+  // In production this hits the Saudi payment gateway. For prototype, go to confirmation.
+  go('confirm');
+}
+
+// ============================================================================
+// RESTART
+// ============================================================================
+function restart(){
+  state.children = [];
+  document.getElementById('form1').reset();
+  document.getElementById('consent-main').checked = false;
+  document.getElementById('consent-communications').checked = false;
+  addChild();
+  go('landing');
+}
+
+// ============================================================================
+// BOOTSTRAP
+// ============================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderFAQs(); renderGame();
+  addChild(); // start with one child form
+  setLang('en');
+});
+</script>
+
+</body>
+</html>

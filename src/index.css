@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  /* Primary Background — Warm Beige */
+  --bg-warm-beige: #F3EBDD;
+  --bg-soft-beige: #F7F3EA;
+  --bg-sand-beige: #EAE1D2;
+  --bg-off-white: #FAF7F2;
+  --bg-white: #FFFFFF;
+
+  /* Coral International School Brand Colours */
+  --coral-blue: #0359AE;
+  --coral-deep: #023E7A;
+  --coral-red: #FB001F;
+
+  /* Supporting Colours */
+  --ink-charcoal: #1E2A3B;
+  --muted-grey: #5A6478;
+  --border-soft: #DCE5F0;
+
+  /* GOQii thriveCampus Programme Colours */
+  --thrive-green: #2E9B70;
+  --thrive-green-soft: #8CCB9B;
+  --thrive-orange: #F5A623;
+  --thrive-green-bg: #F2F8F2;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  color: var(--ink-charcoal);
+  background-color: var(--bg-warm-beige);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang="ar"] {
+  font-family: "Cairo", system-ui, -apple-system, sans-serif;
+}
+
+html[lang="ar"] body {
+  line-height: 1.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}

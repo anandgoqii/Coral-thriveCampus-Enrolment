@@ -1,0 +1,6 @@
+{
+  "name": "Coral International School × GOQii thriveCampus",
+  "description": "Parent and student wellbeing programme portal for Coral International School, Jeddah, powered by GOQii thriveCampus (Academic Year 2026–27).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
