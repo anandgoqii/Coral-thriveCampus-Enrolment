@@ -128,16 +128,37 @@ export interface ProgrammeCopy {
     }>;
   };
   parentSnapshot: {
+    eyebrow: string;
     disclaimer: string;
     title: string;
     subtitle: string;
     imageAlt: string;
     habitOverviewTitle: string;
+    digestMeta: string;
+    overview: Array<{
+      id: 'habits' | 'streak' | 'achievements';
+      label: string;
+      value: string;
+      caption: string;
+    }>;
+    habitsSectionTitle: string;
     habits: Array<{
       label: string;
       value: string;
+      completed: number;
+      total: number;
       percent: number;
     }>;
+    highlightsSectionTitle: string;
+    highlights: Array<{
+      id: 'badge' | 'challenge' | 'routine';
+      title: string;
+      detail: string;
+    }>;
+    highlightsNote: string;
+    starterSectionTitle: string;
+    starterPrompts: string[];
+    nextPromptCta: string;
     consentNote: string;
   };
   privacy: {
@@ -496,18 +517,67 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
       ],
     },
     parentSnapshot: {
+      eyebrow: 'End of the week — the parent snapshot',
       disclaimer: 'Illustrative Visual Representation — Not a Live Account',
-      title: 'End of the week — the parent snapshot',
+      title: "Your Child's Week at a Glance",
       subtitle:
         'A weekly snapshot of their habits, streaks and wins. Transparent consent controls. Nothing seen without your approval.',
       imageAlt: 'Parent and child smiling together while reviewing weekly progress on a tablet',
       habitOverviewTitle: 'Weekly habits & streaks snapshot',
-      habits: [
-        { label: 'Morning check-in & sleep', value: '5 / 5', percent: 100 },
-        { label: 'Movement, meals & water', value: '4 / 5', percent: 80 },
-        { label: '3-minute breathing break', value: '4 / 5', percent: 80 },
-        { label: 'Evening wind-down & bedtime', value: '5 / 5', percent: 100 },
+      digestMeta: 'Illustrative Weekly Digest · Academic Year 2026–27',
+      overview: [
+        {
+          id: 'habits',
+          label: 'Healthy habits completed',
+          value: '18 / 20',
+          caption: 'Illustrative weekly check-ins',
+        },
+        {
+          id: 'streak',
+          label: 'Current healthy streak',
+          value: '12 days',
+          caption: 'Consecutive days active',
+        },
+        {
+          id: 'achievements',
+          label: 'Achievements earned',
+          value: '3 wins',
+          caption: 'Badges & class challenges',
+        },
       ],
+      habitsSectionTitle: 'Healthy habits progress',
+      habits: [
+        { label: 'Morning check-in & sleep', value: '5 / 5', completed: 5, total: 5, percent: 100 },
+        { label: 'Movement, meals & water', value: '4 / 5', completed: 4, total: 5, percent: 80 },
+        { label: '3-minute breathing break', value: '4 / 5', completed: 4, total: 5, percent: 80 },
+        { label: 'Evening wind-down & bedtime', value: '5 / 5', completed: 5, total: 5, percent: 100 },
+      ],
+      highlightsSectionTitle: 'Weekly highlights',
+      highlights: [
+        {
+          id: 'badge',
+          title: 'Learning Star badge',
+          detail: '3 consecutive habit days completed',
+        },
+        {
+          id: 'challenge',
+          title: 'Water Warrior Challenge',
+          detail: 'Active participation in class hydration challenge',
+        },
+        {
+          id: 'routine',
+          title: 'Evening wind-down consistency',
+          detail: '5 / 5 steady bedtimes logged this school week',
+        },
+      ],
+      highlightsNote: 'Illustrative milestones · Personal details remain private without consent.',
+      starterSectionTitle: 'Parent conversation starter (optional)',
+      starterPrompts: [
+        'Which healthy habit felt easiest to keep going this week, and which one was the most fun?',
+        'How did the 3-minute breathing break or class challenge feel between lessons?',
+        'Which school reward are you excited to work toward with your points next?',
+      ],
+      nextPromptCta: 'Another prompt',
       consentNote:
         'Transparent consent controls. Nothing seen without your approval.',
     },
@@ -1004,18 +1074,67 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
       ],
     },
     parentSnapshot: {
+      eyebrow: 'نهاية الأسبوع — لقطة ولي الأمر',
       disclaimer: 'تمثيل مرئي توضيحي — ليس حساباً فعلياً',
-      title: 'نهاية الأسبوع — لقطة ولي الأمر',
+      title: 'أسبوع طفلك في لمحة',
       subtitle:
         'لقطة أسبوعية لعاداتهم وسلاسل إنجازهم ونجاحاتهم. ضوابط موافقة شفافة. لا شيء يُشاهَد دون موافقتك.',
       imageAlt: 'أم وابنها يبتسمان معاً أثناء متابعة اللقطة الأسبوعية على الجهاز اللوحي',
       habitOverviewTitle: 'نظرة عامة على العادات والسلاسل الأسبوعية',
-      habits: [
-        { label: 'تسجيل الحضور الصباحي والنوم', value: '5 / 5', percent: 100 },
-        { label: 'الحركة والوجبات والماء', value: '4 / 5', percent: 80 },
-        { label: 'استراحة تنفّس لمدة 3 دقائق', value: '4 / 5', percent: 80 },
-        { label: 'الاستعداد للنوم مساءً', value: '5 / 5', percent: 100 },
+      digestMeta: 'ملخّص أسبوعي توضيحي · العام الدراسي 2026–27',
+      overview: [
+        {
+          id: 'habits',
+          label: 'العادات الصحية المنجزة',
+          value: '18 / 20',
+          caption: 'تسجيلات أسبوعية توضيحية',
+        },
+        {
+          id: 'streak',
+          label: 'السلسلة الصحية الحالية',
+          value: '12 يوماً',
+          caption: 'أيام نشاط متواصلة',
+        },
+        {
+          id: 'achievements',
+          label: 'الإنجازات المكتسبة',
+          value: '3 إنجازات',
+          caption: 'شارات وتحديات صفية',
+        },
       ],
+      habitsSectionTitle: 'تقدّم العادات الصحية',
+      habits: [
+        { label: 'تسجيل الحضور الصباحي والنوم', value: '5 / 5', completed: 5, total: 5, percent: 100 },
+        { label: 'الحركة والوجبات والماء', value: '4 / 5', completed: 4, total: 5, percent: 80 },
+        { label: 'استراحة تنفّس لمدة 3 دقائق', value: '4 / 5', completed: 4, total: 5, percent: 80 },
+        { label: 'الاستعداد للنوم مساءً', value: '5 / 5', completed: 5, total: 5, percent: 100 },
+      ],
+      highlightsSectionTitle: 'أبرز إنجازات الأسبوع',
+      highlights: [
+        {
+          id: 'badge',
+          title: 'شارة نجم التعلّم',
+          detail: 'أُنجزت بعد 3 أيام متواصلة من العادات الصحية',
+        },
+        {
+          id: 'challenge',
+          title: 'تحدي محارب الماء',
+          detail: 'مشاركة نشطة في تحدي شرب الماء الصفي',
+        },
+        {
+          id: 'routine',
+          title: 'انتظام روتين المساء',
+          detail: 'تسجيل 5 / 5 أوقات نوم ثابتة هذا الأسبوع',
+        },
+      ],
+      highlightsNote: 'محطات توضيحية · تبقى التفاصيل الفردية محمية بموافقتك.',
+      starterSectionTitle: 'بداية حوار للوالدين (اختياري)',
+      starterPrompts: [
+        'ما العادة اليومية التي شعرت أنها الأسهل هذا الأسبوع، وأيّها كانت الأكثر متعة؟',
+        'كيف كانت استراحة التنفّس لثلاث دقائق أو التحدي الصفي بين الحصص؟',
+        'ما المكافأة في متجر المدرسة التي تتحمّس لجمع النقاط من أجلها تالياً؟',
+      ],
+      nextPromptCta: 'سؤال آخر',
       consentNote: 'ضوابط موافقة شفافة. لا شيء يُشاهَد دون موافقتك.',
     },
     privacy: {
