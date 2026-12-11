@@ -4,6 +4,8 @@ import { Language } from '../types/programme';
 import { CONTENT } from '../data/content';
 import { BrandMark } from './BrandMark';
 
+const NAV_LOGO_URL = 'https://appcdn.goqii.com/storeimg/75187_1796973915.png';
+
 interface HeaderProps {
   lang: Language;
   onToggleLang: () => void;
@@ -24,6 +26,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
+  const [logoError, setLogoError] = useState(false);
   const t = CONTENT[lang];
 
   const navLinks = [
@@ -82,8 +85,6 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const enrolButtonLabel = lang === 'ar' ? 'تسجيل طفلي' : 'Enrol my child';
-  const poweredByLabel =
-    lang === 'ar' ? 'بدعم من GOQii thriveCampus' : 'Powered by GOQii thriveCampus';
 
   return (
     <header
@@ -94,11 +95,11 @@ export const Header: React.FC<HeaderProps> = ({
       }`}
     >
       <div
-        className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 transition-all duration-200 sm:px-6 lg:gap-6 lg:px-8 ${
+        className={`mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-4 transition-all duration-200 sm:px-6 lg:gap-4 lg:px-8 ${
           isScrolled ? 'h-16' : 'h-[74px]'
         }`}
       >
-        {/* Zone 1: Coral International School logo + name + Powered by GOQii thriveCampus */}
+        {/* Zone 1: Programme Co-Brand Navigation Logo */}
         <a
           href="#top"
           onClick={(e) => {
@@ -108,28 +109,33 @@ export const Header: React.FC<HeaderProps> = ({
               onExitEnrolment();
             }
           }}
-          className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0359AE] focus-visible:ring-offset-2 sm:gap-3"
+          className="flex min-w-0 shrink-0 items-center rounded-lg py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0359AE] focus-visible:ring-offset-2"
         >
-          <BrandMark
-            className={`shrink-0 transition-all duration-200 ${
-              isScrolled ? 'h-8 w-8' : 'h-9 w-9'
-            }`}
-          />
-          <div className="flex min-w-0 flex-col leading-tight">
-            <span className="max-w-[150px] truncate text-sm font-bold tracking-tight text-[#023E7A] sm:max-w-none sm:text-base">
-              {t.brand.schoolName}
-            </span>
-            <span className="max-w-[150px] truncate text-[11px] font-medium text-[#5A6478] sm:max-w-none">
-              {poweredByLabel}
-            </span>
-          </div>
+          {!logoError ? (
+            <img
+              src={NAV_LOGO_URL}
+              alt={t.brand.partnershipTag}
+              referrerPolicy="no-referrer"
+              onError={() => setLogoError(true)}
+              className={`w-auto max-w-[148px] object-contain transition-all duration-200 sm:max-w-[205px] lg:max-w-[230px] ${
+                isScrolled ? 'h-7 sm:h-8' : 'h-7 sm:h-9 lg:h-10'
+              }`}
+            />
+          ) : (
+            <div className="flex items-center gap-2">
+              <BrandMark className="h-8 w-8 shrink-0" />
+              <span className="whitespace-nowrap text-sm font-bold text-[#023E7A]">
+                {t.brand.partnershipTag}
+              </span>
+            </div>
+          )}
         </a>
 
         {/* Zone 2: Primary Navigation Links (Desktop) */}
         {!isEnrolmentView ? (
           <nav
             aria-label="Primary Navigation"
-            className="hidden items-center gap-5 xl:gap-7 lg:flex"
+            className="hidden items-center gap-4 lg:flex xl:gap-6"
           >
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
