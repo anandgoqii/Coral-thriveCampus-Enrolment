@@ -5,6 +5,12 @@ import pillarHabitsImg from '../assets/images/pillar_healthy_habits_179689765410
 import pillarMindImg from '../assets/images/pillar_calm_mind_1796897653924.jpg';
 import pillarRoutinesImg from '../assets/images/pillar_daily_routines_1796897654729.jpg';
 import parentHomeImg from '../assets/images/parent_child_home_1796897654821.jpg';
+import gamificationStudentsImg from '../assets/images/gamification_students_celebrate_1796982940900.jpg';
+import audienceStudentImg from '../assets/images/audience_student_driven_1796982942321.jpg';
+import audienceParentImg from '../assets/images/audience_parent_peace_1796982943095.jpg';
+import audienceTeacherImg from '../assets/images/audience_teacher_classroom_1796982943506.jpg';
+import audienceSchoolImg from '../assets/images/audience_school_campus_1796982945800.jpg';
+import privacyTrustImg from '../assets/images/privacy_parent_trust_1796982942893.jpg';
 
 export const ASSETS = {
   heroStudents: heroStudentsImg,
@@ -13,6 +19,12 @@ export const ASSETS = {
   pillarMind: pillarMindImg,
   pillarRoutines: pillarRoutinesImg,
   parentHome: parentHomeImg,
+  gamificationStudents: gamificationStudentsImg,
+  audienceStudent: audienceStudentImg,
+  audienceParent: audienceParentImg,
+  audienceTeacher: audienceTeacherImg,
+  audienceSchool: audienceSchoolImg,
+  privacyTrust: privacyTrustImg,
 } as const;
 
 export const SUPPORT_PHONE = '+966 500 308 102';
@@ -79,6 +91,7 @@ export interface ProgrammeCopy {
     }>;
     stripCloseTitle: string;
     stripCloseSub: string;
+    imageAlt: string;
     previewLabel: string;
     previewStudent: string;
     previewPoints: string;
@@ -97,6 +110,8 @@ export interface ProgrammeCopy {
       role: string;
       title: string;
       description: string;
+      image: string;
+      imageAlt: string;
       accent: 'blue' | 'green' | 'orange' | 'deep';
     }>;
   };
@@ -135,6 +150,7 @@ export interface ProgrammeCopy {
     viewConsentCta: string;
     consentModalTitle: string;
     closeLabel: string;
+    imageAlt: string;
   };
   pricing: {
     eyebrow: string;
@@ -381,6 +397,7 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
       ],
       stripCloseTitle: 'Ready to learn, not to scroll.',
       stripCloseSub: 'Students arrive rested, focused and full of energy.',
+      imageAlt: 'Coral International School students cheering together outdoors after completing a healthy team challenge',
       previewLabel: 'Illustrative Visual Representation — Not a Live Account',
       previewStudent: 'Sample Student View',
       previewPoints: '680 pts',
@@ -402,6 +419,8 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
           title: 'From distracted to driven',
           description:
             'A gamified daily app with points, healthy streaks, badges, mood check-ins and Wellness Buddies.',
+          image: ASSETS.audienceStudent,
+          imageAlt: 'Focused student smiling at a sunlit study desk with a notebook and glass of water',
           accent: 'green',
         },
         {
@@ -409,6 +428,8 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
           title: 'From anxiety to peace of mind',
           description:
             'A weekly snapshot of their habits, streaks and wins. Transparent consent controls. Nothing seen without your approval.',
+          image: ASSETS.audienceParent,
+          imageAlt: 'Smiling parents relaxing together in a warm sunlit living room reviewing their child’s progress',
           accent: 'blue',
         },
         {
@@ -416,12 +437,16 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
           title: 'From overwhelmed to in command',
           description:
             'Class-level wellbeing view. One-tap shout-outs and class challenges to reinforce positive behaviour.',
+          image: ASSETS.audienceTeacher,
+          imageAlt: 'Encouraging teacher guiding attentive students in a modern classroom',
           accent: 'orange',
         },
         {
           role: 'THE SCHOOL',
           title: 'From running a school to leading an institution',
           description: 'Board-ready reports. Real-time dashboards. Vision 2030 alignment.',
+          image: ASSETS.audienceSchool,
+          imageAlt: 'Sunlit modern international school courtyard with landscaped walkways',
           accent: 'deep',
         },
       ],
@@ -514,6 +539,7 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
       viewConsentCta: 'Parental consent',
       consentModalTitle: 'Consent to enrol your child in GOQii thriveCampus',
       closeLabel: 'Close',
+      imageAlt: 'Parent and school counsellor speaking warmly in a bright private meeting room',
     },
     pricing: {
       eyebrow: 'The offer',
@@ -879,6 +905,7 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
       ],
       stripCloseTitle: 'جاهز للتعلّم لا للتمرير.',
       stripCloseSub: 'يصل الطلاب إلى الفصل مرتاحين ومركّزين ومفعمين بالطاقة.',
+      imageAlt: 'طلاب مدرسة كورال العالمية يحتفلون معاً في الساحة المدرسية بعد إتمام تحدٍّ صحي جماعي',
       previewLabel: 'تمثيل مرئي توضيحي — ليس حساباً فعلياً',
       previewStudent: 'نموذج عرض الطالب',
       previewPoints: '680 نقطة',
@@ -900,6 +927,8 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
           title: 'من التشتّت إلى الاندفاع',
           description:
             'تطبيق يومي مُلعَّب مع النقاط، وسلاسل إنجاز صحية، وشارات، وتسجيل للمزاج، ورفاق العافية.',
+          image: ASSETS.audienceStudent,
+          imageAlt: 'طالب يبتسم بتركيز أمام مكتبه الدراسي مع دفتر ملاحظات وكوب ماء',
           accent: 'green',
         },
         {
@@ -907,6 +936,8 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
           title: 'من القلق إلى راحة البال',
           description:
             'لقطة أسبوعية لعاداتهم وسلاسل إنجازهم ونجاحاتهم. ضوابط موافقة شفافة. لا شيء يُشاهَد دون موافقتك.',
+          image: ASSETS.audienceParent,
+          imageAlt: 'والدان يبتسمان بطمأنينة في غرفة معيشة دافئة ومشرقة',
           accent: 'blue',
         },
         {
@@ -914,12 +945,16 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
           title: 'من الإرهاق إلى السيطرة',
           description:
             'لوحة عافية الصف. تحفيزات بضغطة واحدة وتحديات صفية لتعزيز السلوك الإيجابي.',
+          image: ASSETS.audienceTeacher,
+          imageAlt: 'معلم يشجّع طلابه أثناء نشاط صفي إيجابي في فصل حديث',
           accent: 'orange',
         },
         {
           role: 'المدرسة',
           title: 'من إدارة مدرسة إلى قيادة مؤسسة',
           description: 'تقارير جاهزة للمجلس. لوحات فورية. توافق مع رؤية 2030.',
+          image: ASSETS.audienceSchool,
+          imageAlt: 'فناء مدرسة حديثة مشرقة بأشعة الشمس ومساحات خضراء منظمة',
           accent: 'deep',
         },
       ],
@@ -1011,6 +1046,7 @@ export const CONTENT: Record<Language, ProgrammeCopy> = {
       viewConsentCta: 'موافقة ولي الأمر',
       consentModalTitle: 'الموافقة على تسجيل طفلك في GOQii thriveCampus',
       closeLabel: 'إغلاق',
+      imageAlt: 'ولي أمر ومرشدة مدرسية يتحاوران بثقة وود في قاعة اجتماعات مشرقة',
     },
     pricing: {
       eyebrow: 'العرض',

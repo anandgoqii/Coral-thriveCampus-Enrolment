@@ -5,702 +5,1228 @@ import {
   BedDouble,
   Bell,
   BookOpen,
-  Check,
+  Calendar,
   CheckCircle2,
+  ChevronDown,
+  Clock,
+  Coins,
+  Compass,
   Droplets,
   Flame,
   Footprints,
+  Gamepad2,
   Gift,
   HeartHandshake,
   Home,
   MessageSquare,
-  MonitorOff,
   Moon,
-  Smile,
-  Sparkles,
-  Sun,
-  Target,
+  Palette,
+  Send,
+  ShieldCheck,
+  Star,
   Trophy,
   User,
-  Users,
-  Utensils,
   Wind,
 } from 'lucide-react';
 import { Language } from '../types/programme';
 import { ASSETS, CONTENT } from '../data/content';
 import { EditorialImage } from './EditorialImage';
-import { StudentDashboardShowcase } from './StudentDashboardShowcase';
 
 interface DailyJourneyProps {
   lang: Language;
 }
 
-interface DashboardPreviewProps {
-  stageId: string;
-  lang: Language;
-  previewLabel: string;
-}
+type DashboardModuleId =
+  | 'home'
+  | 'challenges'
+  | 'rewards'
+  | 'library'
+  | 'messages'
+  | 'profile';
 
-const StageIcon: React.FC<{ stageId: string }> = ({ stageId }) => {
-  switch (stageId) {
-    case 'morning':
-      return <Sun className="h-5 w-5 text-[#D9820B]" aria-hidden="true" />;
-    case 'school':
-      return <Footprints className="h-5 w-5 text-[#2E9B70]" aria-hidden="true" />;
-    case 'after-school':
-      return <Smile className="h-5 w-5 text-[#0359AE]" aria-hidden="true" />;
-    case 'evening':
-      return <Moon className="h-5 w-5 text-[#023E7A]" aria-hidden="true" />;
-    default:
-      return <HeartHandshake className="h-5 w-5 text-[#0359AE]" aria-hidden="true" />;
-  }
-};
+type ChallengeStatus = 'Pending' | 'Submitted' | 'Approved';
 
-const StudentDashboardPreview: React.FC<DashboardPreviewProps> = ({
-  stageId,
-  lang,
-  previewLabel,
-}) => {
+type RewardCategory =
+  | 'all'
+  | 'recognition'
+  | 'academic'
+  | 'wellness'
+  | 'tech'
+  | 'sports'
+  | 'outdoor';
+
+export const DailyJourney: React.FC<DailyJourneyProps> = ({ lang }) => {
   const isAr = lang === 'ar';
-  const [morningLogged, setMorningLogged] = useState(true);
-  const [schoolItems, setSchoolItems] = useState([true, true, true, false]);
-  const [selectedMood, setSelectedMood] = useState(1);
-  const [eveningItems, setEveningItems] = useState([true, true, true, false]);
+  const t = CONTENT[lang];
 
-  const toggleSchoolItem = (idx: number) => {
-    setSchoolItems((prev) => prev.map((v, i) => (i === idx ? !v : v)));
-  };
+  const [activeModule, setActiveModule] = useState<DashboardModuleId>('home');
+  const [selectedStageIdx, setSelectedStageIdx] = useState<number>(0);
 
-  const toggleEveningItem = (idx: number) => {
-    setEveningItems((prev) => prev.map((v, i) => (i === idx ? !v : v)));
-  };
+  // Interactive preview state inside the single dashboard window
+  const [homeActivities, setHomeActivities] = useState<boolean[]>([true, true, true, false]);
+  const [challengeStatusFilter, setChallengeStatusFilter] = useState<'all' | ChallengeStatus>('all');
+  const [rewardCategory, setRewardCategory] = useState<RewardCategory>('all');
+  const [redeemedId, setRedeemedId] = useState<string | null>(null);
+  const [libraryFilter, setLibraryFilter] = useState<'all' | 'habits' | 'mind' | 'routines'>('all');
+  const [selectedContactId, setSelectedContactId] = useState<string>('teacher');
+  const [draftMessage, setDraftMessage] = useState<string>('');
+  const [customMessages, setCustomMessages] = useState<Record<string, string[]>>({});
+  const [avatarBgIndex, setAvatarBgIndex] = useState<number>(0);
 
-  const activeNavKey =
-    stageId === 'morning'
-      ? 'home'
-      : stageId === 'school'
-        ? 'challenges'
-        : stageId === 'after-school'
-          ? 'library'
-          : stageId === 'evening'
-            ? 'profile'
-            : 'messages';
+  const avatarThemes = [
+    { bg: 'bg-[#8CCB9B]', text: 'text-[#1B4332]', label: isAr ? 'أخضر الغابة' : 'Forest Mint' },
+    { bg: 'bg-[#E7F0FD]', text: 'text-[#023E7A]', label: isAr ? 'أزرق كورال' : 'Coral Sky' },
+    { bg: 'bg-[#FFF8EB]', text: 'text-[#9A5B06]', label: isAr ? 'ذهبي دافئ' : 'Warm Amber' },
+  ];
 
-  const sidebarItems = isAr
+  const modules: Array<{
+    id: DashboardModuleId;
+    label: string;
+    icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>;
+    summary: string;
+    highlights: string[];
+  }> = isAr
     ? [
-        { key: 'home', label: 'الرئيسية', icon: Home },
-        { key: 'challenges', label: 'التحديات', icon: Trophy },
-        { key: 'rewards', label: 'المكافآت', icon: Gift },
-        { key: 'library', label: 'المكتبة', icon: BookOpen },
-        { key: 'messages', label: 'الرسائل', icon: MessageSquare },
-        { key: 'profile', label: 'ملفي الشخصي', icon: User },
+        {
+          id: 'home',
+          label: 'الرئيسية',
+          icon: Home,
+          summary:
+            'يرى الطالب هدفه اليومي، وتقويم الأسبوع، وقائمة العادات اليومية، وسلسلة الإنجاز، وعملات TH، والإشعارات في مكان واحد.',
+          highlights: [
+            'الأهداف اليومية وتقدّم المهمة الأسبوعية',
+            'تقويم النشاط الأسبوعي والسلاسل والنقاط',
+            'المراحل الخمس لليوم الدراسي أدناه',
+          ],
+        },
+        {
+          id: 'challenges',
+          label: 'التحديات',
+          icon: Trophy,
+          summary:
+            'تحديات يومية وصفّية تشجّع على الحركة، وشرب الماء، والنوم المنتظم، واليقظة الذهنية، مع متابعة حالة الأنشطة.',
+          highlights: [
+            'تحديات الماء والنوم واليقظة الذهنية والخطوات',
+            'حالات الأنشطة: قيد الانتظار، تم الإرسال، معتمد',
+            'تحفيزات المعلم بضغطة واحدة',
+          ],
+        },
+        {
+          id: 'rewards',
+          label: 'المكافآت',
+          icon: Gift,
+          summary:
+            'تتحوّل النقاط وعملات TH المكتسبة من العادات الصحية إلى مكافآت حقيقية تختارها المدرسة وتعتمدها.',
+          highlights: [
+            'رصيد عملات TH المكتسبة من العادات اليومية',
+            'تصنيفات متعددة للمكافآت والأنشطة',
+            'المكافآت النهائية تحدّدها المدرسة',
+          ],
+        },
+        {
+          id: 'library',
+          label: 'المكتبة',
+          icon: BookOpen,
+          summary:
+            'محتوى عافية قصير ومناسب للعمر يدعم ركائز البرنامج الثلاث: العادات الصحية، والعقل الأهدأ، والروتين الثابت.',
+          highlights: [
+            'محتوى قصير مناسب لعمر الطالب',
+            'أدوات بسيطة لفهم المشاعر والتنفّس',
+            'إرشادات للنوم المبكر والروتين اليومي',
+          ],
+        },
+        {
+          id: 'messages',
+          label: 'الرسائل',
+          icon: MessageSquare,
+          summary:
+            'مساحة تواصل منظّمة تربط الطالب بالمعلم ومرشد العافية لمتابعة التقدّم واستلام رسائل التشجيع.',
+          highlights: [
+            'قائمة المعلمين ومرشدي العافية',
+            'رسائل التحفيز والتشجيع الصفّية',
+            'سجل محادثات واضح وآمن داخل التطبيق',
+          ],
+        },
+        {
+          id: 'profile',
+          label: 'ملفي الشخصي',
+          icon: User,
+          summary:
+            'ملف الطالب الشخصي الذي يعرض صورته الرمزية المخصّصة، ونقاط المستوى، وعملات TH، والسلاسل، والشارات المكتسبة.',
+          highlights: [
+            'تخصيص الصورة الرمزية للطالب',
+            'نقاط المستوى وعملات TH والسلسلة الحالية',
+            'مجموعة الشارات ومستوى الإنجاز',
+          ],
+        },
       ]
     : [
-        { key: 'home', label: 'Home', icon: Home },
-        { key: 'challenges', label: 'Challenges', icon: Trophy },
-        { key: 'rewards', label: 'Rewards', icon: Gift },
-        { key: 'library', label: 'Library', icon: BookOpen },
-        { key: 'messages', label: 'Messages', icon: MessageSquare },
-        { key: 'profile', label: 'My Profile', icon: User },
+        {
+          id: 'home',
+          label: 'Home',
+          icon: Home,
+          summary:
+            "Your child's daily hub showing today's habit checklist, goal and quest progress, weekly activity calendar, streaks, TH Coins and notifications.",
+          highlights: [
+            'Daily goals, quest progress & weekly calendar',
+            'Points, healthy streaks, badges & notifications',
+            'Follows the five-stage daily rhythm below',
+          ],
+        },
+        {
+          id: 'challenges',
+          label: 'Challenges',
+          icon: Trophy,
+          summary:
+            'Structured daily and class challenges that turn hydration, sleep, movement and mindfulness into motivating milestones with clear activity tracking.',
+          highlights: [
+            'Hydration, sleep, mindfulness & step challenges',
+            'Assigned activities with Pending, Submitted & Approved states',
+            'Points awarded as healthy habits stick',
+          ],
+        },
+        {
+          id: 'rewards',
+          label: 'Rewards',
+          icon: Gift,
+          summary:
+            'Students see their available TH Coins and browse reward categories. Final rewards offered through the store are selected and approved by the school.',
+          highlights: [
+            'Available TH Coins earned from daily habits',
+            'Six browsable reward categories',
+            'Sample reward examples shown — chosen by the school',
+          ],
+        },
+        {
+          id: 'library',
+          label: 'Library',
+          icon: BookOpen,
+          summary:
+            'Short, age-appropriate wellness content supporting the three programme pillars: healthy habits, a calmer mind and steady daily routines.',
+          highlights: [
+            'Aligned to sleep, movement, nutrition & mindfulness',
+            'CBT-informed everyday wellbeing techniques',
+            'Guided 3-minute breathing resets',
+          ],
+        },
+        {
+          id: 'messages',
+          label: 'Messages',
+          icon: MessageSquare,
+          summary:
+            'A structured communication view where students connect with teachers and wellbeing coaches for encouragement and programme check-ins.',
+          highlights: [
+            'Teacher and coach contact list',
+            'One-tap teacher shout-outs & guidance',
+            'Clean conversation history and reply box',
+          ],
+        },
+        {
+          id: 'profile',
+          label: 'My Profile',
+          icon: User,
+          summary:
+            'Students track their personal progress, customise their avatar, view TH Coins and Tier points, and collect badges as habits grow.',
+          highlights: [
+            'Customisable student avatar',
+            'TH Coins, Tier points & current streak',
+            'Earned badges and achievement progress',
+          ],
+        },
       ];
 
-  const renderMainCanvas = () => {
-    switch (stageId) {
-      case 'morning': {
-        const morningPts = morningLogged ? 15 : 0;
-        const questDone = morningLogged ? 1 : 0;
-        return (
-          <div className="space-y-3.5">
-            {/* Greeting & Notification */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E0D4] bg-white px-4 py-3">
-              <div>
-                <p className="text-sm font-bold text-[#1B4332]">
-                  {isAr ? 'صباح الخير، أمينة 👋' : 'Good morning, Amina 👋'}
-                </p>
-                <p className="text-xs text-[#5A6478]">
-                  {isAr
-                    ? 'لنبدأ يومك بعادة صحية وسلسلة جديدة'
-                    : 'Start your day rested and ready for today’s goal'}
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#E7F0FD] px-2.5 py-1 text-[11px] font-semibold text-[#0359AE]">
-                <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-                {isAr ? 'هدف اليوم جاهز' : "Today's goal ready"}
+  const activeModuleMeta = modules.find((m) => m.id === activeModule) || modules[0];
+  const ActiveModuleIcon = activeModuleMeta.icon;
+
+  const handleSendSampleMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = draftMessage.trim();
+    if (!trimmed) return;
+    setCustomMessages((prev) => ({
+      ...prev,
+      [selectedContactId]: [...(prev[selectedContactId] || []), trimmed],
+    }));
+    setDraftMessage('');
+  };
+
+  const renderHomeScreen = () => {
+    const calendarDays = isAr
+      ? [
+          { day: 'أحد', num: '12', done: true },
+          { day: 'إثنين', num: '13', done: true },
+          { day: 'ثلاثاء', num: '14', done: true },
+          { day: 'أربعاء', num: '15', done: true, today: true },
+          { day: 'خميس', num: '16', done: false },
+          { day: 'جمعة', num: '17', done: false },
+          { day: 'سبت', num: '18', done: false },
+        ]
+      : [
+          { day: 'Sun', num: '12', done: true },
+          { day: 'Mon', num: '13', done: true },
+          { day: 'Tue', num: '14', done: true },
+          { day: 'Wed', num: '15', done: true, today: true },
+          { day: 'Thu', num: '16', done: false },
+          { day: 'Fri', num: '17', done: false },
+          { day: 'Sat', num: '18', done: false },
+        ];
+
+    const dailyActivities = isAr
+      ? [
+          { title: 'تسجيل الاستيقاظ والنوم صباحاً', pts: '+15 TH' },
+          { title: 'شرب الماء والوجبات في وقتها', pts: '+20 TH' },
+          { title: 'استراحة تنفّس لمدة 3 دقائق', pts: '+15 TH' },
+          { title: 'إبعاد الشاشات وموعد نوم ثابت', pts: '+20 TH' },
+        ]
+      : [
+          { title: 'Morning wake-up & sleep check-in', pts: '+15 TH' },
+          { title: 'Water intake & meals on time', pts: '+20 TH' },
+          { title: '3-minute breathing break', pts: '+15 TH' },
+          { title: 'Screens down & steady bedtime', pts: '+20 TH' },
+        ];
+
+    const completedCount = homeActivities.filter(Boolean).length;
+
+    return (
+      <div className="space-y-3">
+        {/* Greeting + Learning Star + Tier + Streak + TH Coins */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#E6E0D4] bg-white px-4 py-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h5 className="text-sm font-bold text-[#1B4332] sm:text-base">
+                {isAr ? 'مرحباً بعودتك، أمينة' : 'Welcome back, Amina'}
+              </h5>
+              <span className="inline-flex items-center gap-1 rounded-md bg-[#FFF8EB] px-2 py-0.5 text-[11px] font-bold text-[#B4690E]">
+                <Star className="h-3 w-3 fill-[#F5A623] text-[#F5A623]" aria-hidden="true" />
+                {isAr ? 'نجم التعلّم' : 'Learning Star'}
               </span>
             </div>
-
-            {/* Progress Metrics Row */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-[#E6E0D4] bg-white p-3.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-1.5 font-bold text-[#1B4332]">
-                    <Target className="h-4 w-4 text-[#2E9B70]" aria-hidden="true" />
-                    {isAr ? 'هدف النقاط اليومي' : 'Daily Goal Progress'}
-                  </span>
-                  <span className="tabular-nums font-bold text-[#2E9B70]">
-                    {morningPts} / 60 {isAr ? 'نقطة' : 'pts'}
-                  </span>
-                </div>
-                <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#EFEAE0]">
-                  <div
-                    className="h-full rounded-full bg-[#2E9B70] transition-all duration-300"
-                    style={{ width: morningLogged ? '25%' : '4%' }}
-                  />
-                </div>
-                <p className="mt-1.5 text-[11px] text-[#5A6478]">
-                  {isAr ? '45 نقطة متبقية لهدف اليوم' : '45 pts left to hit today’s target'}
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-[#E6E0D4] bg-white p-3.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-1.5 font-bold text-[#1B4332]">
-                    <Award className="h-4 w-4 text-[#F5A623]" aria-hidden="true" />
-                    {isAr ? 'تقدّم المهمة' : 'Quest Completion'}
-                  </span>
-                  <span className="tabular-nums font-bold text-[#0359AE]">
-                    {questDone} / 3
-                  </span>
-                </div>
-                <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#EFEAE0]">
-                  <div
-                    className="h-full rounded-full bg-[#2E9B70] transition-all duration-300"
-                    style={{ width: morningLogged ? '33%' : '0%' }}
-                  />
-                </div>
-                <p className="mt-1.5 text-[11px] text-[#5A6478]">
-                  {isAr ? 'مهمة الصباح المتوازن' : 'Balanced Morning Quest'}
-                </p>
-              </div>
-            </div>
-
-            {/* Sleep & Wake-up Activity Card */}
-            <button
-              type="button"
-              onClick={() => setMorningLogged((prev) => !prev)}
-              className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-start transition-colors ${
-                morningLogged
-                  ? 'border-[#2E9B70]/40 bg-[#F2F8F2]'
-                  : 'border-[#E6E0D4] bg-white hover:border-[#2E9B70]/35'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF8EB] text-[#D9820B]">
-                  <BedDouble className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-[#1E2A3B] sm:text-sm">
-                    {isAr ? 'تسجيل الاستيقاظ والنوم' : 'Wake-up & Sleep Check-in'}
-                  </p>
-                  <p className="text-[11px] text-[#5A6478]">
-                    {isAr
-                      ? 'نوم 8 ساعات · الاستيقاظ 6:30 صباحاً'
-                      : '8h restful sleep · Woke up 6:30 AM'}
-                  </p>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="tabular-nums rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-[#2E9B70] shadow-2xs">
-                  {isAr ? '+15 نقطة' : '+15 pts'}
-                </span>
-                <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full ${
-                    morningLogged ? 'bg-[#2E9B70] text-white' : 'bg-[#EAE1D2] text-[#5A6478]'
-                  }`}
-                >
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-              </div>
-            </button>
-
-            {/* Rewards & Badges Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E0D4] bg-white px-4 py-2.5 text-xs">
-              <span className="flex items-center gap-2 font-semibold text-[#1B4332]">
-                <Flame className="h-4 w-4 text-[#F5A623]" aria-hidden="true" />
-                {isAr ? 'السلسلة الحالية: 12 يوماً متواصلة' : 'Current streak: 12 days in a row'}
-              </span>
-              <span className="flex items-center gap-1.5 font-semibold text-[#0359AE]">
-                <Gift className="h-3.5 w-3.5" aria-hidden="true" />
-                {isAr ? 'متجر المكافآت: 680 نقطة' : 'Reward Store: 680 pts'}
-              </span>
-            </div>
+            <p className="mt-0.5 text-[11px] text-[#5A6478]">
+              {isAr
+                ? 'مدرسة كورال العالمية · المستوى الفضي (1,240 نقطة مستوى)'
+                : 'Coral International School · Silver Tier (1,240 Tier pts)'}
+            </p>
           </div>
-        );
-      }
 
-      case 'school': {
-        const activities = isAr
-          ? [
-              { title: 'الحركة والنشاط', sub: '3,400 خطوة اليوم', pts: '+10 نقطة', icon: Footprints, palette: 'bg-[#FFF8EB] text-[#D9820B]' },
-              { title: 'شرب الماء', sub: '4 / 6 أكواب مسجلة', pts: '+10 نقطة', icon: Droplets, palette: 'bg-[#E7F0FD] text-[#0359AE]' },
-              { title: 'الوجبات في وقتها', sub: 'وجبة صحية مسجلة', pts: '+10 نقطة', icon: Utensils, palette: 'bg-[#F2F8F2] text-[#2E9B70]' },
-              { title: 'استراحة تنفّس 3 دقائق', sub: 'تمرين هدوء وتركيز', pts: '+15 نقطة', icon: Wind, palette: 'bg-[#E6F7F4] text-[#1D7874]' },
-            ]
-          : [
-              { title: 'Movement activity', sub: '3,400 active steps', pts: '+10 pts', icon: Footprints, palette: 'bg-[#FFF8EB] text-[#D9820B]' },
-              { title: 'Water intake', sub: '4 / 6 glasses logged', pts: '+10 pts', icon: Droplets, palette: 'bg-[#E7F0FD] text-[#0359AE]' },
-              { title: 'Healthy habits & meals', sub: 'Balanced lunch on time', pts: '+10 pts', icon: Utensils, palette: 'bg-[#F2F8F2] text-[#2E9B70]' },
-              { title: '3-minute breathing', sub: 'Mindful focus reset', pts: '+15 pts', icon: Wind, palette: 'bg-[#E6F7F4] text-[#1D7874]' },
-            ];
-
-        const completedCount = schoolItems.filter(Boolean).length;
-
-        return (
-          <div className="space-y-3.5">
-            {/* Active Daily Challenge Banner */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E0D4] bg-white px-4 py-3">
-              <div>
-                <p className="text-xs font-bold text-[#1B4332] sm:text-sm">
-                  {isAr ? 'التحديات اليومية في المدرسة' : 'Daily Challenges · School Day'}
-                </p>
-                <p className="text-[11px] text-[#5A6478]">
-                  {isAr
-                    ? `${completedCount} من 4 أنشطة مكتملة اليوم`
-                    : `${completedCount} of 4 school-day habits tapped`}
-                </p>
-              </div>
-              <span className="rounded-lg bg-[#F2F8F2] px-2.5 py-1 text-xs font-bold text-[#2E9B70] tabular-nums">
-                {isAr ? '+45 نقطة متاحة' : '+45 pts today'}
-              </span>
-            </div>
-
-            {/* 4 Interactive School-Day Habit Cards */}
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {activities.map((item, idx) => {
-                const Icon = item.icon;
-                const done = schoolItems[idx];
-                return (
-                  <button
-                    key={item.title}
-                    type="button"
-                    onClick={() => toggleSchoolItem(idx)}
-                    className={`flex items-center justify-between gap-2.5 rounded-xl border p-3 text-start transition-colors ${
-                      done
-                        ? 'border-[#2E9B70]/40 bg-[#F2F8F2]/85'
-                        : 'border-[#E6E0D4] bg-white hover:border-[#2E9B70]/35'
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.palette}`}
-                      >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#1E2A3B]">{item.title}</p>
-                        <p className="truncate text-[11px] text-[#5A6478]">{item.sub}</p>
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1">
-                      <span className="tabular-nums text-[11px] font-bold text-[#2E9B70]">
-                        {item.pts}
-                      </span>
-                      {done ? (
-                        <CheckCircle2 className="h-4 w-4 text-[#2E9B70]" aria-hidden="true" />
-                      ) : (
-                        <span className="h-4 w-4 rounded-full border border-[#CBD5E1]" />
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Teacher Shout-out + Badge Progress */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCE5F0] bg-white px-4 py-2.5 text-xs">
-              <span className="flex items-center gap-2 font-semibold text-[#023E7A]">
-                <Sparkles className="h-4 w-4 text-[#0359AE]" aria-hidden="true" />
-                {isAr
-                  ? 'تحفيز من المعلم: مشاركة رائعة في الفصل (+10)'
-                  : 'Teacher shout-out: Great focus in class (+10 pts)'}
-              </span>
-              <span className="font-bold text-[#2E9B70]">
-                {isAr ? 'شارة الترطيب 80%' : 'Hydration Badge 80%'}
-              </span>
-            </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-[#F2F8F2] px-2.5 py-1 text-[11px] font-bold text-[#2E9B70] tabular-nums">
+              <Flame className="h-3.5 w-3.5 text-[#F5A623]" aria-hidden="true" />
+              {isAr ? '12 يوماً' : '12-day streak'}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-lg bg-[#E7F0FD] px-2.5 py-1 text-[11px] font-bold text-[#0359AE] tabular-nums">
+              <Coins className="h-3.5 w-3.5" aria-hidden="true" />
+              {isAr ? '680 TH' : '680 TH Coins'}
+            </span>
           </div>
-        );
-      }
+        </div>
 
-      case 'after-school': {
-        const moods = isAr
-          ? ['سعيد', 'هادئ', 'متعب', 'مجهد']
-          : ['Great', 'Calm', 'Tired', 'Stressed'];
-
-        return (
-          <div className="space-y-3.5">
-            {/* Mood Check-in Card */}
-            <div className="rounded-xl border border-[#E6E0D4] bg-white p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold text-[#1B4332] sm:text-sm">
-                  {isAr ? 'كيف تشعر بعد المدرسة؟' : 'After-school mood check-in'}
-                </p>
-                <span className="rounded-lg bg-[#E7F0FD] px-2.5 py-0.5 text-[11px] font-bold text-[#0359AE] tabular-nums">
-                  {isAr ? '+10 نقاط' : '+10 pts'}
+        {/* Daily Goal + Quest Progress + Weekly Activity Calendar */}
+        <div className="grid gap-3 lg:grid-cols-12">
+          <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#E6E0D4] bg-white p-3.5 lg:col-span-5">
+            <div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-[#1B4332]">
+                  {isAr ? 'الأهداف اليومية' : 'Daily Goals'}
+                </span>
+                <span className="tabular-nums font-bold text-[#2E9B70]">
+                  {completedCount} / 4
                 </span>
               </div>
-              <div className="mt-2.5 grid grid-cols-4 gap-2">
-                {moods.map((mood, idx) => {
-                  const active = selectedMood === idx;
-                  return (
-                    <button
-                      key={mood}
-                      type="button"
-                      onClick={() => setSelectedMood(idx)}
-                      className={`flex flex-col items-center rounded-xl border py-2 text-xs transition-colors ${
-                        active
-                          ? 'border-[#2E9B70] bg-[#F2F8F2] font-bold text-[#1B4332]'
-                          : 'border-[#E6E0D4] bg-[#FAF7F0] text-[#5A6478] hover:border-[#2E9B70]/40'
-                      }`}
-                    >
-                      <Smile className="h-4 w-4" aria-hidden="true" />
-                      <span className="mt-1 text-[11px]">{mood}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Wellness Content + Class Challenge Grid */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-[#E6E0D4] bg-white p-3.5">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F2F8F2] text-[#2E9B70]">
-                    <BookOpen className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold text-[#1E2A3B]">
-                      {isAr ? 'مكتبة العافية' : 'Wellness Content'}
-                    </p>
-                    <p className="text-[11px] text-[#5A6478]">
-                      {isAr ? 'قراءة دقيقتين · مناسب للعمر' : '2-min age-appropriate guide'}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-3 flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-[#0359AE]">
-                    {isAr ? 'أدوات الهدوء اليومية' : 'Everyday calm & focus'}
-                  </span>
-                  <span className="font-bold text-[#2E9B70]">+10 pts</span>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-[#E6E0D4] bg-white p-3.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-1.5 font-bold text-[#1B4332]">
-                    <Trophy className="h-4 w-4 text-[#F5A623]" aria-hidden="true" />
-                    {isAr ? 'تحدي الصف والمهمة' : 'Class Challenge & Quest'}
-                  </span>
-                  <span className="tabular-nums font-bold text-[#2E9B70]">75%</span>
-                </div>
-                <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#EFEAE0]">
-                  <div className="h-full w-3/4 rounded-full bg-[#2E9B70]" />
-                </div>
-                <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#5A6478]">
-                  <Users className="h-3.5 w-3.5 text-[#0359AE]" aria-hidden="true" />
-                  {isAr
-                    ? 'رفاق العافية · 18 طالباً في الصف السابع'
-                    : 'Wellness Buddies · 18 classmates active'}
-                </p>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      case 'evening': {
-        const eveningSteps = isAr
-          ? [
-              { title: 'التخطيط للغد', sub: 'تجهيز الحقيبة وجدول المدرسة', icon: Target },
-              { title: 'تنظيف الأسنان', sub: 'عادة مسائية يومية', icon: Sparkles },
-              { title: 'تذكير إبعاد الشاشات', sub: 'إغلاق الشاشات قبل النوم', icon: MonitorOff },
-              { title: 'الاستعداد لنوم ثابت', sub: 'موعد النوم: 9:00 مساءً', icon: BedDouble },
-            ]
-          : [
-              { title: 'Plan tomorrow', sub: 'School bag & timetable ready', icon: Target },
-              { title: 'Brush teeth', sub: 'Evening self-care habit', icon: Sparkles },
-              { title: 'Screen-time reminder', sub: 'Screens down 30m before sleep', icon: MonitorOff },
-              { title: 'Sleep preparation', sub: 'Steady bedtime · 9:00 PM', icon: BedDouble },
-            ];
-
-        const doneCount = eveningItems.filter(Boolean).length;
-        const pct = Math.round((doneCount / eveningSteps.length) * 100);
-
-        return (
-          <div className="space-y-3.5">
-            {/* Evening Progress Header */}
-            <div className="rounded-xl border border-[#E6E0D4] bg-white p-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#023E7A] text-[#FCD34D]">
-                    <Moon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold text-[#1B4332] sm:text-sm">
-                      {isAr ? 'الروتين المسائي وإتمام العادات' : 'Evening Routine & Daily Completion'}
-                    </p>
-                    <p className="text-[11px] text-[#5A6478]">
-                      {isAr
-                        ? `${doneCount} من 4 عادات مكتملة قبل النوم`
-                        : `${doneCount} of 4 wind-down steps complete`}
-                    </p>
-                  </div>
-                </div>
-                <span className="tabular-nums rounded-lg bg-[#F2F8F2] px-2.5 py-1 text-xs font-bold text-[#2E9B70]">
-                  {pct}%
-                </span>
-              </div>
-              <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#EFEAE0]">
+              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#EFEAE0]">
                 <div
                   className="h-full rounded-full bg-[#2E9B70] transition-all duration-300"
-                  style={{ width: `${pct}%` }}
+                  style={{ width: `${(completedCount / 4) * 100}%` }}
                 />
               </div>
             </div>
 
-            {/* 4 Evening Routine Cards */}
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {eveningSteps.map((step, idx) => {
-                const Icon = step.icon;
-                const done = eveningItems[idx];
+            <div className="border-t border-[#EFEAE0] pt-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-[#1B4332]">
+                  {isAr ? 'تقدّم المهمة' : 'Quest Progress'}
+                </span>
+                <span className="tabular-nums font-bold text-[#0359AE]">75%</span>
+              </div>
+              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#EFEAE0]">
+                <div className="h-full w-3/4 rounded-full bg-[#0359AE]" />
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#E6E0D4] bg-white p-3.5 lg:col-span-7">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 whitespace-nowrap text-xs font-bold text-[#1B4332]">
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-[#2E9B70]" aria-hidden="true" />
+                {isAr ? 'التقويم الأسبوعي' : 'Weekly Calendar'}
+              </span>
+              <span className="whitespace-nowrap text-[11px] font-semibold text-[#2E9B70] tabular-nums">
+                {isAr ? '4 / 7 أيام' : '4 / 7 days'}
+              </span>
+            </div>
+            <div className="mt-2.5 grid grid-cols-7 gap-1">
+              {calendarDays.map((item) => (
+                <div
+                  key={item.day}
+                  className={`flex flex-col items-center rounded-lg border py-1.5 text-center ${
+                    item.today
+                      ? 'border-[#1B4332] bg-[#1B4332] text-white'
+                      : item.done
+                        ? 'border-[#2E9B70]/35 bg-[#F2F8F2] text-[#1B4332]'
+                        : 'border-[#E6E0D4] bg-[#FAF7F0] text-[#5A6478]'
+                  }`}
+                >
+                  <span className="text-[9.5px] font-medium">{item.day}</span>
+                  <span className="mt-0.5 tabular-nums text-[11px] font-bold">{item.num}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Daily Habit Checklist + Badges & Notifications */}
+        <div className="grid gap-3 lg:grid-cols-12">
+          <div className="rounded-xl border border-[#E6E0D4] bg-white p-3.5 lg:col-span-7">
+            <p className="text-xs font-bold text-[#1B4332]">
+              {isAr ? 'قائمة العادات اليومية' : 'Daily Habit Checklist'}
+            </p>
+            <div className="mt-2 space-y-1.5">
+              {dailyActivities.map((act, idx) => {
+                const done = homeActivities[idx];
                 return (
                   <button
-                    key={step.title}
+                    key={act.title}
                     type="button"
-                    onClick={() => toggleEveningItem(idx)}
-                    className={`flex items-center justify-between gap-2.5 rounded-xl border p-3 text-start transition-colors ${
+                    onClick={() =>
+                      setHomeActivities((prev) => prev.map((v, i) => (i === idx ? !v : v)))
+                    }
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-start text-[11.5px] transition-colors ${
                       done
-                        ? 'border-[#2E9B70]/40 bg-[#F2F8F2]/85'
-                        : 'border-[#E6E0D4] bg-white hover:border-[#2E9B70]/35'
+                        ? 'border-[#2E9B70]/35 bg-[#F2F8F2]/80 text-[#1E2A3B]'
+                        : 'border-[#E6E0D4] bg-[#FAF7F0] text-[#5A6478]'
                     }`}
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E7F0FD] text-[#023E7A]">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#1E2A3B]">{step.title}</p>
-                        <p className="truncate text-[11px] text-[#5A6478]">{step.sub}</p>
-                      </div>
-                    </div>
-                    {done ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2E9B70]" aria-hidden="true" />
-                    ) : (
-                      <span className="h-4 w-4 shrink-0 rounded-full border border-[#CBD5E1]" />
-                    )}
+                    <span className="flex min-w-0 items-center gap-2">
+                      {done ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2E9B70]" aria-hidden="true" />
+                      ) : (
+                        <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-[#CBD5E1]" />
+                      )}
+                      <span className={`truncate ${done ? 'font-semibold' : ''}`}>{act.title}</span>
+                    </span>
+                    <span className="tabular-nums shrink-0 text-[11px] font-bold text-[#2E9B70]">
+                      {act.pts}
+                    </span>
                   </button>
                 );
               })}
             </div>
-
-            <div className="flex items-center justify-between rounded-xl border border-[#E6E0D4] bg-white px-4 py-2.5 text-xs">
-              <span className="flex items-center gap-2 font-semibold text-[#1B4332]">
-                <Flame className="h-4 w-4 text-[#F5A623]" aria-hidden="true" />
-                {isAr
-                  ? 'يوم جديد يُضاف إلى سلسلة 12 يوماً'
-                  : 'Adds +1 day to your 12-day healthy streak'}
-              </span>
-              <span className="font-bold text-[#2E9B70]">+20 pts</span>
-            </div>
           </div>
-        );
-      }
 
-      default: {
-        const weeklyHabits = isAr
-          ? [
-              { label: 'تسجيل الصباح والنوم', val: '5 / 5', pct: 100 },
-              { label: 'الحركة والوجبات والماء', val: '4 / 5', pct: 80 },
-              { label: 'استراحة تنفّس 3 دقائق', val: '4 / 5', pct: 80 },
-              { label: 'الروتين المسائي والنوم', val: '5 / 5', pct: 100 },
-            ]
-          : [
-              { label: 'Morning check-in & sleep', val: '5 / 5', pct: 100 },
-              { label: 'Movement, meals & water', val: '4 / 5', pct: 80 },
-              { label: '3-minute breathing break', val: '4 / 5', pct: 80 },
-              { label: 'Evening wind-down routine', val: '5 / 5', pct: 100 },
-            ];
-
-        return (
-          <div className="space-y-3.5">
-            {/* Weekly Summary Header Cards */}
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="rounded-xl border border-[#E6E0D4] bg-white p-3">
-                <p className="text-[11px] font-medium text-[#5A6478]">
-                  {isAr ? 'التقدّم الأسبوعي' : 'Weekly Progress'}
-                </p>
-                <p className="mt-1 tabular-nums text-base font-extrabold text-[#1B4332]">90%</p>
-              </div>
-              <div className="rounded-xl border border-[#E6E0D4] bg-white p-3">
-                <p className="text-[11px] font-medium text-[#5A6478]">
-                  {isAr ? 'السلسلة والإنجازات' : 'Streak & Badges'}
-                </p>
-                <p className="mt-1 tabular-nums text-base font-extrabold text-[#D9820B]">
-                  {isAr ? '12 يوماً' : '12 days · 2 🏆'}
-                </p>
-              </div>
-              <div className="rounded-xl border border-[#E6E0D4] bg-white p-3">
-                <p className="text-[11px] font-medium text-[#5A6478]">
-                  {isAr ? 'المزاج العام' : 'Mood Summary'}
-                </p>
-                <p className="mt-1 text-xs font-bold text-[#2E9B70] sm:text-sm">
-                  {isAr ? 'هادئ ومتوازن' : 'Calm & steady'}
-                </p>
-              </div>
-            </div>
-
-            {/* Parent-Friendly Habit Breakdown */}
-            <div className="rounded-xl border border-[#E6E0D4] bg-white p-4">
-              <div className="flex items-center justify-between border-b border-[#EFEAE0] pb-2.5">
-                <p className="text-xs font-bold text-[#1B4332] sm:text-sm">
-                  {isAr
-                    ? 'لقطة ولي الأمر الأسبوعية — إتمام العادات'
-                    : 'Parent-Friendly Weekly Snapshot'}
-                </p>
-                <span className="rounded-md bg-[#F2F8F2] px-2 py-0.5 text-[11px] font-bold text-[#2E9B70]">
-                  {isAr ? 'هذا الأسبوع' : 'This week'}
-                </span>
-              </div>
-
-              <div className="mt-3 space-y-2.5">
-                {weeklyHabits.map((h) => (
-                  <div key={h.label}>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#1E2A3B]">{h.label}</span>
-                      <span className="tabular-nums font-bold text-[#2E9B70]">{h.val}</span>
-                    </div>
-                    <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#EFEAE0]">
-                      <div
-                        className="h-full rounded-full bg-[#2E9B70]"
-                        style={{ width: `${h.pct}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#DCE5F0] bg-[#E7F0FD]/60 px-4 py-2.5 text-xs">
-              <span className="font-semibold text-[#023E7A]">
-                {isAr
-                  ? 'ملخص شمولي للعائلة — بداية حديث على مائدة العشاء'
-                  : 'Holistic conversation starter for the dinner table — not surveillance'}
+          <div className="rounded-xl border border-[#E6E0D4] bg-white p-4 lg:col-span-5">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-xs font-bold text-[#1B4332]">
+                <Bell className="h-4 w-4 text-[#0359AE]" aria-hidden="true" />
+                {isAr ? 'الشارات والإشعارات' : 'Badges & Notifications'}
               </span>
-              <HeartHandshake className="h-4 w-4 shrink-0 text-[#0359AE]" aria-hidden="true" />
+              <span className="rounded-md bg-[#FFF2F3] px-1.5 py-0.5 text-[10px] font-bold text-[#FB001F]">
+                2
+              </span>
             </div>
-          </div>
-        );
-      }
-    }
-  };
-
-  return (
-    <div className="rounded-2xl border border-[#DCE5F0] bg-[#EAE1D2]/45 p-3 sm:p-4">
-      {/* Realistic Student Dashboard Frame */}
-      <div className="overflow-hidden rounded-2xl border border-[#D8D1C5] bg-[#FAF7F0] shadow-md">
-        <div className="grid md:grid-cols-12">
-          {/* Deep Forest-Green Sidebar */}
-          <aside className="flex flex-col justify-between bg-[#1B4332] p-3.5 text-white md:col-span-4 lg:col-span-4">
-            <div>
-              {/* Brand lockup inside Student Dashboard (Coral + thriveCampus) */}
-              <div className="flex items-center justify-between border-b border-white/15 pb-3">
-                <div>
-                  <p className="text-xs font-extrabold tracking-wide text-white">
-                    GOQii <span className="text-[#8CCB9B]">thriveCampus</span>
-                  </p>
-                  <p className="text-[10px] font-medium text-white/75">
-                    {isAr ? 'مدرسة كورال العالمية' : 'Coral International School'}
-                  </p>
-                </div>
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-[11px] font-bold text-[#8CCB9B]">
-                  C
-                </span>
-              </div>
-
-              {/* Dashboard Navigation (Horizontal scroll on mobile, vertical sidebar on md+) */}
-              <nav
-                aria-label={isAr ? 'تصفح لوحة الطالب' : 'Student dashboard menu'}
-                className="mt-3 flex gap-1.5 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0"
-              >
-                {sidebarItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = item.key === activeNavKey;
-                  return (
-                    <div
-                      key={item.key}
-                      className={`flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-2 text-xs transition-colors ${
-                        isActive
-                          ? 'bg-white font-bold text-[#1B4332] shadow-2xs'
-                          : 'font-medium text-white/80'
-                      }`}
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span className="whitespace-nowrap">{item.label}</span>
-                    </div>
-                  );
-                })}
-              </nav>
-            </div>
-
-            {/* Coral Sample Student Identity */}
-            <div className="mt-3 hidden items-center gap-2.5 rounded-xl bg-white/10 p-2.5 md:flex">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#8CCB9B] text-xs font-extrabold text-[#1B4332]">
-                AK
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-white">
-                  {isAr ? 'أمينة خالد' : 'Amina K.'}
+            <div className="mt-2.5 space-y-2 text-[11px]">
+              <div className="rounded-lg border border-[#E6E0D4] bg-[#FAF7F0] p-2.5">
+                <p className="font-bold text-[#1E2A3B]">
+                  {isAr ? 'تم فتح شارة نجم التعلّم' : 'Learning Star badge unlocked'}
                 </p>
-                <p className="truncate text-[10px] text-white/75">
-                  {isAr ? 'الصف السابع · كورال' : 'Grade 7 · Coral'}
+                <p className="mt-0.5 text-[#5A6478]">
+                  {isAr ? 'أكملت 3 أيام متواصلة من الأنشطة' : '3 consecutive habit days complete'}
                 </p>
               </div>
-            </div>
-          </aside>
-
-          {/* Cream / Warm Beige Main Dashboard Canvas */}
-          <div className="flex flex-col justify-between bg-[#FAF7F0] p-4 sm:p-5 md:col-span-8 lg:col-span-8">
-            <div>
-              {/* Top Utility Header */}
-              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E0D4] pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-md bg-[#1B4332]/10 px-2 py-0.5 text-[11px] font-bold text-[#1B4332]">
-                    {isAr ? 'العام الدراسي 2026–27' : 'AY 2026–27'}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-lg border border-[#E6E0D4] bg-white px-2.5 py-1 text-[11px] font-bold text-[#D9820B] tabular-nums">
-                    <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                    {isAr ? '12 يوماً' : '12d'}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-lg border border-[#E6E0D4] bg-white px-2.5 py-1 text-[11px] font-bold text-[#2E9B70] tabular-nums">
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    {isAr ? '680 نقطة' : '680 pts'}
-                  </span>
-                  <span className="relative flex h-7 w-7 items-center justify-center rounded-lg border border-[#E6E0D4] bg-white text-[#1B4332]">
-                    <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="absolute -top-1 -end-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#FB001F] text-[9px] font-bold text-white">
-                      2
-                    </span>
-                  </span>
-                </div>
+              <div className="rounded-lg border border-[#E6E0D4] bg-[#FAF7F0] p-2.5">
+                <p className="font-bold text-[#1E2A3B]">
+                  {isAr ? 'تحفيز من المعلم' : 'New teacher shout-out'}
+                </p>
+                <p className="mt-0.5 text-[#5A6478]">
+                  {isAr ? 'أداء رائع في تحدي شرب الماء' : 'Great consistency in Hydration Week'}
+                </p>
               </div>
-
-              {renderMainCanvas()}
             </div>
           </div>
         </div>
       </div>
+    );
+  };
 
-      <p className="mt-2.5 text-center text-[11px] font-medium text-[#5A6478]">{previewLabel}</p>
-    </div>
-  );
-};
+  const renderChallengesScreen = () => {
+    const challenges = isAr
+      ? [
+          { title: 'تحدي محارب الماء', pts: '+100 TH', status: 'نشط · 5/7 أيام', pct: 71, icon: Droplets, color: 'bg-[#E7F0FD] text-[#0359AE]' },
+          { title: 'تحدي انضباط النوم', pts: '+120 TH', status: 'نشط · 4/7 أيام', pct: 57, icon: Moon, color: 'bg-[#EEF2FF] text-[#3730A3]' },
+          { title: 'أسبوع اليقظة الذهنية', pts: '+90 TH', status: 'مكتمل', pct: 100, icon: Wind, color: 'bg-[#E6F7F4] text-[#1D7874]' },
+          { title: 'النوم 8 ساعات', pts: '+40 TH', status: 'نشط', pct: 80, icon: BedDouble, color: 'bg-[#FFF8EB] text-[#D9820B]' },
+          { title: 'تحدي الترطيب لـ 7 أيام', pts: '+110 TH', status: 'نشط', pct: 70, icon: Droplets, color: 'bg-[#E7F0FD] text-[#0359AE]' },
+          { title: 'المشي 10 آلاف خطوة', pts: '+150 TH', status: 'مكتمل', pct: 100, icon: Footprints, color: 'bg-[#F2F8F2] text-[#2E9B70]' },
+        ]
+      : [
+          { title: 'Water Warrior Challenge', pts: '+100 TH', status: 'Active · 5/7 days', pct: 71, icon: Droplets, color: 'bg-[#E7F0FD] text-[#0359AE]' },
+          { title: 'Sleep Discipline Challenge', pts: '+120 TH', status: 'Active · 4/7 days', pct: 57, icon: Moon, color: 'bg-[#EEF2FF] text-[#3730A3]' },
+          { title: 'Mindfulness Week', pts: '+90 TH', status: 'Completed', pct: 100, icon: Wind, color: 'bg-[#E6F7F4] text-[#1D7874]' },
+          { title: 'Sleep 8 Hours', pts: '+40 TH', status: 'Active', pct: 80, icon: BedDouble, color: 'bg-[#FFF8EB] text-[#D9820B]' },
+          { title: '7-Day Hydration Challenge', pts: '+110 TH', status: 'Active', pct: 70, icon: Droplets, color: 'bg-[#E7F0FD] text-[#0359AE]' },
+          { title: 'Walk 10K Steps', pts: '+150 TH', status: 'Completed', pct: 100, icon: Footprints, color: 'bg-[#F2F8F2] text-[#2E9B70]' },
+        ];
 
-export const DailyJourney: React.FC<DailyJourneyProps> = ({ lang }) => {
-  const t = CONTENT[lang];
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeStage = t.knowProgramme.stages[activeIndex];
+    const assignedActivities: Array<{
+      title: string;
+      pts: string;
+      status: ChallengeStatus;
+      statusLabel: string;
+    }> = isAr
+      ? [
+          { title: 'تسجيل روتين النوم المسائي', pts: '+25 TH', status: 'Pending', statusLabel: 'قيد الانتظار' },
+          { title: 'سجل شرب الماء في اليوم الرابع', pts: '+20 TH', status: 'Submitted', statusLabel: 'تم الإرسال' },
+          { title: 'استراحة تنفّس الصف السابع', pts: '+30 TH', status: 'Approved', statusLabel: 'معتمد' },
+        ]
+      : [
+          { title: 'Evening bedtime routine log', pts: '+25 TH', status: 'Pending', statusLabel: 'Pending' },
+          { title: 'Day 4 hydration check-in', pts: '+20 TH', status: 'Submitted', statusLabel: 'Submitted' },
+          { title: 'Grade 7 breathing reset', pts: '+30 TH', status: 'Approved', statusLabel: 'Approved' },
+        ];
+
+    const filteredActivities =
+      challengeStatusFilter === 'all'
+        ? assignedActivities
+        : assignedActivities.filter((a) => a.status === challengeStatusFilter);
+
+    const statusBadgeStyle: Record<ChallengeStatus, string> = {
+      Pending: 'bg-[#FFF8EB] text-[#B4690E]',
+      Submitted: 'bg-[#E7F0FD] text-[#0359AE]',
+      Approved: 'bg-[#F2F8F2] text-[#2E9B70]',
+    };
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#1B4332] p-4 text-white">
+          <div>
+            <p className="text-[11px] font-bold tracking-wide text-[#8CCB9B]">
+              {isAr ? 'تحديات مدرسة كورال' : 'CORAL CHALLENGES'}
+            </p>
+            <h5 className="mt-0.5 text-base font-bold sm:text-lg">
+              {isAr ? 'التحديات والأنشطة المعيّنة' : 'Active Challenges & Assigned Activities'}
+            </h5>
+          </div>
+          <span className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold text-white tabular-nums">
+            {isAr ? '6 تحديات · 2 مكتملان' : '6 Challenges · 2 Completed'}
+          </span>
+        </div>
+
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {challenges.map((ch) => {
+            const Icon = ch.icon;
+            return (
+              <div
+                key={ch.title}
+                className="flex flex-col justify-between rounded-xl border border-[#E6E0D4] bg-white p-3.5"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${ch.color}`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="tabular-nums text-[11px] font-bold text-[#2E9B70]">
+                      {ch.pts}
+                    </span>
+                  </div>
+                  <p className="mt-2.5 text-xs font-bold text-[#1E2A3B]">{ch.title}</p>
+                  <p className="mt-0.5 text-[11px] text-[#5A6478]">{ch.status}</p>
+                </div>
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#EFEAE0]">
+                  <div
+                    className="h-full rounded-full bg-[#2E9B70]"
+                    style={{ width: `${ch.pct}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="rounded-xl border border-[#E6E0D4] bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFEAE0] pb-3">
+            <p className="text-xs font-bold text-[#1B4332]">
+              {isAr ? 'الأنشطة المعيّنة' : 'Assigned Activities'}
+            </p>
+            <div className="flex flex-wrap gap-1.5 text-[11px]">
+              {(['all', 'Pending', 'Submitted', 'Approved'] as const).map((statusKey) => (
+                <button
+                  key={statusKey}
+                  type="button"
+                  onClick={() => setChallengeStatusFilter(statusKey)}
+                  className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${
+                    challengeStatusFilter === statusKey
+                      ? 'bg-[#1B4332] text-white'
+                      : 'bg-[#FAF7F0] text-[#5A6478] hover:text-[#1E2A3B]'
+                  }`}
+                >
+                  {statusKey === 'all'
+                    ? isAr
+                      ? 'الكل'
+                      : 'All'
+                    : isAr
+                      ? statusKey === 'Pending'
+                        ? 'قيد الانتظار'
+                        : statusKey === 'Submitted'
+                          ? 'تم الإرسال'
+                          : 'معتمد'
+                      : statusKey}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-3 space-y-2">
+            {filteredActivities.map((act) => (
+              <div
+                key={act.title}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6E0D4] bg-[#FAF7F0] px-3 py-2.5 text-xs"
+              >
+                <span className="font-semibold text-[#1E2A3B]">{act.title}</span>
+                <div className="flex items-center gap-2">
+                  <span className="tabular-nums font-bold text-[#2E9B70]">{act.pts}</span>
+                  <span
+                    className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                      statusBadgeStyle[act.status]
+                    }`}
+                  >
+                    {act.statusLabel}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderRewardsScreen = () => {
+    const categories: Array<{ id: RewardCategory; label: string }> = isAr
+      ? [
+          { id: 'all', label: 'الكل' },
+          { id: 'recognition', label: 'التقدير والمكانة' },
+          { id: 'academic', label: 'مسرّعات أكاديمية' },
+          { id: 'wellness', label: 'العافية النفسية' },
+          { id: 'tech', label: 'الألعاب والتقنية' },
+          { id: 'sports', label: 'معدات الرياضة واللياقة' },
+          { id: 'outdoor', label: 'تجارب خارجية' },
+        ]
+      : [
+          { id: 'all', label: 'All' },
+          { id: 'recognition', label: 'Recognition & Status' },
+          { id: 'academic', label: 'Academic Accelerators' },
+          { id: 'wellness', label: 'Mental Wellness' },
+          { id: 'tech', label: 'Gaming & Tech' },
+          { id: 'sports', label: 'Sports and Fitness Gear' },
+          { id: 'outdoor', label: 'Outdoor Experiences' },
+        ];
+
+    const rewards: Array<{
+      id: string;
+      category: RewardCategory;
+      title: string;
+      subtitle: string;
+      cost: number;
+      icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>;
+      color: string;
+    }> = isAr
+      ? [
+          {
+            id: 'recognition',
+            category: 'recognition',
+            title: 'شهادة التميّز المدرسي',
+            subtitle: 'التقدير والمكانة',
+            cost: 300,
+            icon: Award,
+            color: 'bg-[#EEF2FF] text-[#3730A3]',
+          },
+          {
+            id: 'jarir',
+            category: 'academic',
+            title: 'قسيمة مكتبة جرير (نموذج توضيحي)',
+            subtitle: 'مسرّعات أكاديمية',
+            cost: 500,
+            icon: BookOpen,
+            color: 'bg-[#E7F0FD] text-[#0359AE]',
+          },
+          {
+            id: 'wellness',
+            category: 'wellness',
+            title: 'مفكرة اليقظة والتركيز',
+            subtitle: 'العافية النفسية',
+            cost: 350,
+            icon: HeartHandshake,
+            color: 'bg-[#E6F7F4] text-[#1D7874]',
+          },
+          {
+            id: 'noon',
+            category: 'tech',
+            title: 'بطاقة هدية نون (نموذج توضيحي)',
+            subtitle: 'الألعاب والتقنية',
+            cost: 650,
+            icon: Gamepad2,
+            color: 'bg-[#FFF8EB] text-[#D9820B]',
+          },
+          {
+            id: 'amazon',
+            category: 'sports',
+            title: 'بطاقة هدية أمازون (نموذج توضيحي)',
+            subtitle: 'معدات الرياضة واللياقة',
+            cost: 600,
+            icon: Trophy,
+            color: 'bg-[#F2F8F2] text-[#2E9B70]',
+          },
+          {
+            id: 'outdoor',
+            category: 'outdoor',
+            title: 'يوم نشاط خارجي للفريق',
+            subtitle: 'تجارب خارجية',
+            cost: 450,
+            icon: Compass,
+            color: 'bg-[#F2F8F2] text-[#2E9B70]',
+          },
+        ]
+      : [
+          {
+            id: 'recognition',
+            category: 'recognition',
+            title: 'School Recognition Certificate',
+            subtitle: 'Recognition & Status',
+            cost: 300,
+            icon: Award,
+            color: 'bg-[#EEF2FF] text-[#3730A3]',
+          },
+          {
+            id: 'jarir',
+            category: 'academic',
+            title: 'Jarir Gift Card (Illustrative)',
+            subtitle: 'Academic Accelerators',
+            cost: 500,
+            icon: BookOpen,
+            color: 'bg-[#E7F0FD] text-[#0359AE]',
+          },
+          {
+            id: 'wellness',
+            category: 'wellness',
+            title: 'Mindfulness Reflection Journal',
+            subtitle: 'Mental Wellness',
+            cost: 350,
+            icon: HeartHandshake,
+            color: 'bg-[#E6F7F4] text-[#1D7874]',
+          },
+          {
+            id: 'noon',
+            category: 'tech',
+            title: 'Noon Gift Card (Illustrative)',
+            subtitle: 'Gaming & Tech',
+            cost: 650,
+            icon: Gamepad2,
+            color: 'bg-[#FFF8EB] text-[#D9820B]',
+          },
+          {
+            id: 'amazon',
+            category: 'sports',
+            title: 'Amazon Gift Card (Illustrative)',
+            subtitle: 'Sports and Fitness Gear',
+            cost: 600,
+            icon: Trophy,
+            color: 'bg-[#F2F8F2] text-[#2E9B70]',
+          },
+          {
+            id: 'outdoor',
+            category: 'outdoor',
+            title: 'Outdoor Activity Pass',
+            subtitle: 'Outdoor Experiences',
+            cost: 450,
+            icon: Compass,
+            color: 'bg-[#F2F8F2] text-[#2E9B70]',
+          },
+        ];
+
+    const visibleRewards =
+      rewardCategory === 'all' ? rewards : rewards.filter((r) => r.category === rewardCategory);
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E0D4] bg-white p-4">
+          <div>
+            <p className="text-xs font-bold text-[#1B4332]">
+              {isAr ? 'رصيد عملات TH المتاح' : 'Available TH Coins'}
+            </p>
+            <p className="mt-0.5 text-xl font-extrabold text-[#2E9B70] tabular-nums">
+              {isAr ? '680 عملة TH' : '680 TH Coins'}
+            </p>
+          </div>
+          <p className="max-w-xs text-[11px] text-[#5A6478]">
+            {isAr
+              ? 'أمثلة توضيحية من المتجر؛ المكافآت المعتمدة تحدّدها المدرسة.'
+              : 'Illustrative store examples shown; school-approved rewards are chosen by Coral.'}
+          </p>
+        </div>
+
+        <div className="flex gap-1.5 overflow-x-auto pb-1">
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setRewardCategory(cat.id)}
+              className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                rewardCategory === cat.id
+                  ? 'border-[#1B4332] bg-[#1B4332] text-white'
+                  : 'border-[#E6E0D4] bg-white text-[#5A6478] hover:text-[#1E2A3B]'
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleRewards.map((reward) => {
+            const Icon = reward.icon;
+            const isRedeemed = redeemedId === reward.id;
+            return (
+              <div
+                key={reward.id}
+                className="flex flex-col justify-between rounded-xl border border-[#E6E0D4] bg-white p-3.5"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg ${reward.color}`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="tabular-nums rounded-md bg-[#F2F8F2] px-2 py-0.5 text-[11px] font-bold text-[#2E9B70]">
+                      {reward.cost} TH
+                    </span>
+                  </div>
+                  <p className="mt-2.5 text-xs font-bold text-[#1E2A3B]">{reward.title}</p>
+                  <p className="mt-0.5 text-[11px] text-[#5A6478]">{reward.subtitle}</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setRedeemedId(isRedeemed ? null : reward.id)}
+                  className={`mt-3 w-full rounded-lg py-1.5 text-[11px] font-bold transition-colors ${
+                    isRedeemed
+                      ? 'bg-[#F2F8F2] text-[#2E9B70]'
+                      : 'bg-[#0359AE] text-white hover:bg-[#023E7A]'
+                  }`}
+                >
+                  {isRedeemed
+                    ? isAr
+                      ? 'تمت معاينة الاستبدال ✓'
+                      : 'Sample selected ✓'
+                    : isAr
+                      ? 'استبدال'
+                      : 'Redeem'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const renderLibraryScreen = () => {
+    const resources = isAr
+      ? [
+          {
+            pillar: 'habits',
+            title: 'النوم والحركة والتغذية',
+            sub: 'محتوى عافية قصير يناسب العمر · دقيقتان',
+            tag: 'عادات يومية صحية',
+          },
+          {
+            pillar: 'mind',
+            title: 'أدوات فهم المشاعر والمرونة النفسية',
+            sub: 'تقنيات مستوحاة من العلاج المعرفي السلوكي',
+            tag: 'عقل أهدأ وأقوى',
+          },
+          {
+            pillar: 'mind',
+            title: 'استراحة تنفّس لمدة 3 دقائق',
+            sub: 'تمرين موجّه للهدوء والتركيز',
+            tag: 'عقل أهدأ وأقوى',
+          },
+          {
+            pillar: 'routines',
+            title: 'نوم أفضل وإيقاع يومي منتظم',
+            sub: 'دليل الروتين المسائي لبدء اليوم بتركيز',
+            tag: 'روتين يصنع النجاح',
+          },
+        ]
+      : [
+          {
+            pillar: 'habits',
+            title: 'Sleep, movement & nutrition',
+            sub: 'Short age-appropriate wellness resource · 2 min',
+            tag: 'Healthy daily habits',
+          },
+          {
+            pillar: 'mind',
+            title: 'Understanding feelings & bouncing back',
+            sub: 'Simple CBT-informed everyday wellbeing tools',
+            tag: 'A calmer, stronger mind',
+          },
+          {
+            pillar: 'mind',
+            title: 'Guided 3-minute breathing break',
+            sub: 'Quick daily focus reset',
+            tag: 'A calmer, stronger mind',
+          },
+          {
+            pillar: 'routines',
+            title: 'Better sleep & steady daily rhythm',
+            sub: 'Evening wind-down guide for rested mornings',
+            tag: 'Routines that set them up to win',
+          },
+        ];
+
+    const filteredResources =
+      libraryFilter === 'all' ? resources : resources.filter((r) => r.pillar === libraryFilter);
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E0D4] bg-white p-4">
+          <div>
+            <p className="text-sm font-bold text-[#1B4332]">
+              {isAr ? 'مكتبة العافية المناسبة للعمر' : 'Age-Appropriate Wellness Library'}
+            </p>
+            <p className="mt-0.5 text-xs text-[#5A6478]">
+              {isAr
+                ? 'محتوى قصير يدعم ركائز البرنامج الثلاث'
+                : 'Short wellness resources aligned to the three programme pillars'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 text-[11px]">
+            {(
+              [
+                ['all', isAr ? 'الكل' : 'All'],
+                ['habits', isAr ? 'العادات' : 'Habits'],
+                ['mind', isAr ? 'العقل' : 'Mind'],
+                ['routines', isAr ? 'الروتين' : 'Routines'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setLibraryFilter(key)}
+                className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${
+                  libraryFilter === key
+                    ? 'bg-[#1B4332] text-white'
+                    : 'bg-[#FAF7F0] text-[#5A6478] hover:text-[#1E2A3B]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {filteredResources.map((res) => (
+            <div
+              key={res.title}
+              className="flex flex-col justify-between rounded-xl border border-[#E6E0D4] bg-white p-4"
+            >
+              <div>
+                <span className="inline-block rounded-md bg-[#F2F8F2] px-2 py-0.5 text-[10px] font-bold text-[#2E9B70]">
+                  {res.tag}
+                </span>
+                <p className="mt-2 text-xs font-bold text-[#1E2A3B] sm:text-sm">{res.title}</p>
+                <p className="mt-1 text-[11px] text-[#5A6478]">{res.sub}</p>
+              </div>
+              <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-[#0359AE]">
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isAr ? 'محتوى قصير داخل التطبيق' : 'In-app wellness resource'}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const renderMessagesScreen = () => {
+    const contacts = isAr
+      ? [
+          {
+            id: 'teacher',
+            name: 'أ. ليلى المنصور',
+            role: 'معلمة الفصل · كورال',
+            preview: 'تحفيز بضغطة واحدة: التزام رائع اليوم!',
+            messages: [
+              { from: 'them', text: 'أحسنت يا أمينة في تحدي الصف هذا الأسبوع!' },
+              { from: 'me', text: 'شكراً أستاذة ليلى! سنكمل التحدي مع الفريق.' },
+            ],
+          },
+          {
+            id: 'coach',
+            name: 'المدرب طارق',
+            role: 'مرشد العافية',
+            preview: 'تذكير لطيف بأوقات شرب الماء والنوم.',
+            messages: [
+              { from: 'them', text: 'هل حافظت على وقت النوم الثابت هذا الأسبوع؟' },
+              { from: 'me', text: 'نعم، أربعة أيام متتالية حتى الآن.' },
+            ],
+          },
+        ]
+      : [
+          {
+            id: 'teacher',
+            name: 'Ms. Layla Al-Mansoor',
+            role: 'Class Teacher · Coral',
+            preview: 'One-tap shout-out: Great focus today!',
+            messages: [
+              { from: 'them', text: 'Great teamwork on your Grade 7 class challenge this week, Amina!' },
+              { from: 'me', text: 'Thank you Ms. Layla! Looking forward to tomorrow’s activity.' },
+            ],
+          },
+          {
+            id: 'coach',
+            name: 'Coach Tariq',
+            role: 'Wellbeing Coach',
+            preview: 'Keep up your 12-day healthy streak.',
+            messages: [
+              { from: 'them', text: 'Nice job staying consistent with your 3-minute breathing breaks.' },
+              { from: 'me', text: 'It really helps before afternoon classes.' },
+            ],
+          },
+        ];
+
+    const activeContact = contacts.find((c) => c.id === selectedContactId) || contacts[0];
+    const extraReplies = customMessages[activeContact.id] || [];
+
+    return (
+      <div className="grid overflow-hidden rounded-xl border border-[#E6E0D4] bg-white md:grid-cols-12">
+        <div className="border-b border-[#E6E0D4] bg-[#FAF7F0] p-3 md:col-span-5 md:border-b-0 md:border-e">
+          <p className="mb-2.5 text-xs font-bold text-[#1B4332]">
+            {isAr ? 'المعلمون والمرشدون' : 'Teachers & Coaches'}
+          </p>
+          <div className="space-y-1.5">
+            {contacts.map((c) => {
+              const selected = c.id === activeContact.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setSelectedContactId(c.id)}
+                  className={`flex w-full items-start gap-2.5 rounded-lg border p-2.5 text-start transition-colors ${
+                    selected
+                      ? 'border-[#1B4332] bg-white shadow-2xs'
+                      : 'border-transparent hover:bg-white/70'
+                  }`}
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1B4332] text-xs font-bold text-white">
+                    {c.name.slice(0, 2)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-[#1E2A3B]">{c.name}</p>
+                    <p className="truncate text-[10px] font-medium text-[#2E9B70]">{c.role}</p>
+                    <p className="mt-0.5 truncate text-[10px] text-[#5A6478]">{c.preview}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between p-3.5 md:col-span-7">
+          <div>
+            <div className="border-b border-[#EFEAE0] pb-2.5">
+              <p className="text-xs font-bold text-[#1B4332]">{activeContact.name}</p>
+              <p className="text-[10px] text-[#5A6478]">{activeContact.role}</p>
+            </div>
+
+            <div className="mt-3 space-y-2">
+              {activeContact.messages.map((m, i) => (
+                <div
+                  key={i}
+                  className={`max-w-[85%] rounded-xl px-3 py-2 text-xs leading-relaxed ${
+                    m.from === 'me'
+                      ? 'ms-auto bg-[#1B4332] text-white'
+                      : 'bg-[#FAF7F0] text-[#1E2A3B]'
+                  }`}
+                >
+                  {m.text}
+                </div>
+              ))}
+              {extraReplies.map((reply, idx) => (
+                <div
+                  key={`extra-${idx}`}
+                  className="ms-auto max-w-[85%] rounded-xl bg-[#1B4332] px-3 py-2 text-xs leading-relaxed text-white"
+                >
+                  {reply}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleSendSampleMessage}
+            className="mt-4 flex items-center gap-2 border-t border-[#EFEAE0] pt-3"
+          >
+            <input
+              type="text"
+              value={draftMessage}
+              onChange={(e) => setDraftMessage(e.target.value)}
+              placeholder={isAr ? 'اكتب رسالة قصيرة...' : 'Write a message...'}
+              className="w-full rounded-lg border border-[#DCE5F0] bg-[#FAF7F0] px-3 py-2 text-xs text-[#1E2A3B] focus:border-[#0359AE] focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label={isAr ? 'إرسال' : 'Send'}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0359AE] text-white transition-colors hover:bg-[#023E7A]"
+            >
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  };
+
+  const renderProfileScreen = () => {
+    const theme = avatarThemes[avatarBgIndex];
+    const badges = isAr
+      ? [
+          { name: 'نجم التعلّم', icon: Star, color: 'text-[#D9820B] bg-[#FFF8EB]' },
+          { name: 'بطل الترطيب', icon: Droplets, color: 'text-[#0359AE] bg-[#E7F0FD]' },
+          { name: 'سلسلة 7 أيام', icon: Flame, color: 'text-[#FB001F] bg-[#FFF2F3]' },
+          { name: 'عقل هادئ', icon: Wind, color: 'text-[#2E9B70] bg-[#F2F8F2]' },
+          { name: 'نوم منتظم', icon: Moon, color: 'text-[#3730A3] bg-[#EEF2FF]' },
+          { name: 'روح الفريق', icon: Award, color: 'text-[#1B4332] bg-[#F2F8F2]' },
+        ]
+      : [
+          { name: 'Learning Star', icon: Star, color: 'text-[#D9820B] bg-[#FFF8EB]' },
+          { name: 'Hydration Hero', icon: Droplets, color: 'text-[#0359AE] bg-[#E7F0FD]' },
+          { name: '7-Day Streak', icon: Flame, color: 'text-[#FB001F] bg-[#FFF2F3]' },
+          { name: 'Calm Mind', icon: Wind, color: 'text-[#2E9B70] bg-[#F2F8F2]' },
+          { name: 'Steady Sleep', icon: Moon, color: 'text-[#3730A3] bg-[#EEF2FF]' },
+          { name: 'Team Spirit', icon: Award, color: 'text-[#1B4332] bg-[#F2F8F2]' },
+        ];
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E6E0D4] bg-white p-4">
+          <div className="flex items-center gap-3.5">
+            <div
+              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold ${theme.bg} ${theme.text}`}
+            >
+              AK
+            </div>
+            <div>
+              <h5 className="text-base font-bold text-[#1B4332]">
+                {isAr ? 'أمينة خالد' : 'Amina K.'}
+              </h5>
+              <p className="text-xs text-[#5A6478]">
+                {isAr
+                  ? 'الصف السابع · مدرسة كورال العالمية'
+                  : 'Grade 7 · Coral International School'}
+              </p>
+              <p className="mt-0.5 text-[11px] font-semibold text-[#2E9B70]">
+                {isAr ? 'المستوى الفضي · مستوى 4' : 'Silver Tier · Achievement Level 4'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setAvatarBgIndex((prev) => (prev + 1) % avatarThemes.length)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5F0] bg-[#FAF7F0] px-3 py-2 text-xs font-bold text-[#023E7A] transition-colors hover:border-[#0359AE]/40"
+          >
+            <Palette className="h-3.5 w-3.5 text-[#0359AE]" aria-hidden="true" />
+            <span>
+              {isAr ? `تخصيص الصورة (${theme.label})` : `Customise avatar (${theme.label})`}
+            </span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {[
+            { label: isAr ? 'عملات TH' : 'TH Coins', value: '680', color: 'text-[#0359AE]' },
+            { label: isAr ? 'نقاط المستوى' : 'Tier Points', value: '1,240', color: 'text-[#1B4332]' },
+            {
+              label: isAr ? 'السلسلة الحالية' : 'Current Streak',
+              value: isAr ? '12 يوماً' : '12 days',
+              color: 'text-[#D9820B]',
+            },
+            { label: isAr ? 'الشارات المكتسبة' : 'Badges Earned', value: '6', color: 'text-[#2E9B70]' },
+          ].map((stat) => (
+            <div key={stat.label} className="rounded-xl border border-[#E6E0D4] bg-white p-3">
+              <p className="text-[11px] text-[#5A6478]">{stat.label}</p>
+              <p className={`mt-1 tabular-nums text-base font-extrabold ${stat.color}`}>
+                {stat.value}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="rounded-xl border border-[#E6E0D4] bg-white p-4">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-[#1B4332]">
+              {isAr ? 'مجموعة الشارات ومستوى الإنجاز' : 'Achievement Collection & Level'}
+            </span>
+            <span className="tabular-nums font-bold text-[#2E9B70]">78%</span>
+          </div>
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#EFEAE0]">
+            <div className="h-full w-[78%] rounded-full bg-[#2E9B70]" />
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {badges.map((badge) => {
+              const Icon = badge.icon;
+              return (
+                <div
+                  key={badge.name}
+                  className="flex items-center gap-2.5 rounded-lg border border-[#E6E0D4] bg-[#FAF7F0] px-3 py-2"
+                >
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${badge.color}`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span className="truncate text-[11px] font-bold text-[#1E2A3B]">
+                    {badge.name}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderDashboardScreen = () => {
+    switch (activeModule) {
+      case 'home':
+        return renderHomeScreen();
+      case 'challenges':
+        return renderChallengesScreen();
+      case 'rewards':
+        return renderRewardsScreen();
+      case 'library':
+        return renderLibraryScreen();
+      case 'messages':
+        return renderMessagesScreen();
+      case 'profile':
+        return renderProfileScreen();
+    }
+  };
 
   return (
     <section
@@ -708,7 +1234,7 @@ export const DailyJourney: React.FC<DailyJourneyProps> = ({ lang }) => {
       className="border-t border-[#EAE1D2] bg-[#F3EBDD] py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Intro Header + Classroom Photo */}
+        {/* Single Unified Intro Header + Classroom Photo */}
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -718,14 +1244,11 @@ export const DailyJourney: React.FC<DailyJourneyProps> = ({ lang }) => {
             className="lg:col-span-7"
           >
             <h2 className="text-balance text-2xl font-extrabold tracking-tight text-[#023E7A] sm:text-3xl lg:text-4xl">
-              {t.knowProgramme.title}
+              {isAr ? 'كيف يعمل thriveCampus' : 'How thriveCampus works'}
             </h2>
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#5A6478] sm:text-lg">
               {t.knowProgramme.subtitle}
             </p>
-            <h3 className="mt-8 text-xl font-bold text-[#023E7A] sm:text-2xl">
-              {t.knowProgramme.dayTitle}
-            </h3>
           </motion.div>
 
           <motion.div
@@ -735,7 +1258,7 @@ export const DailyJourney: React.FC<DailyJourneyProps> = ({ lang }) => {
             transition={{ duration: 0.45, delay: 0.06 }}
             className="lg:col-span-5"
           >
-            <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-[#DCE5F0] bg-white shadow-xs">
+            <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-[#DCE5F0] bg-white shadow-xs">
               <EditorialImage
                 src={ASSETS.introClassroom}
                 alt={t.knowProgramme.classroomImageAlt}
@@ -745,80 +1268,210 @@ export const DailyJourney: React.FC<DailyJourneyProps> = ({ lang }) => {
           </motion.div>
         </div>
 
-        {/* Top: Five-Step Horizontal Journey Navigation (Scrollable on Mobile, 5-Column Row on Tablet/Desktop) */}
+        {/* Single Interactive 6-Module Navigation (Horizontal Desktop / Scrollable Mobile) */}
         <div
           role="tablist"
-          aria-label={t.knowProgramme.dayTitle}
-          className="mt-10 flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory md:grid md:grid-cols-5 md:overflow-visible md:pb-0"
+          aria-label={isAr ? 'أقسام تطبيق الطالب' : 'Student app modules'}
+          className="mt-10 flex gap-2.5 overflow-x-auto pb-2 snap-x snap-mandatory md:grid md:grid-cols-6 md:overflow-visible md:pb-0"
         >
-          {t.knowProgramme.stages.map((stage, idx) => {
-            const selected = idx === activeIndex;
+          {modules.map((mod) => {
+            const Icon = mod.icon;
+            const isSelected = activeModule === mod.id;
             return (
               <button
-                key={stage.id}
+                key={mod.id}
                 type="button"
                 role="tab"
-                aria-selected={selected}
-                onClick={() => setActiveIndex(idx)}
-                className={`flex min-w-[185px] shrink-0 snap-start flex-col rounded-xl border p-4 text-start transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0359AE] md:min-w-0 ${
-                  selected
-                    ? 'border-[#0359AE] bg-[#E7F0FD]/55 shadow-sm ring-1 ring-[#0359AE]/15'
-                    : 'border-[#DCE5F0] bg-white hover:border-[#0359AE]/40'
+                aria-selected={isSelected}
+                onClick={() => setActiveModule(mod.id)}
+                className={`flex min-w-[132px] shrink-0 snap-start items-center justify-center gap-2 rounded-xl border px-3.5 py-3 text-xs font-bold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0359AE] md:min-w-0 sm:text-sm ${
+                  isSelected
+                    ? 'border-[#0359AE] bg-[#0359AE] text-white shadow-sm'
+                    : 'border-[#DCE5F0] bg-white text-[#1E2A3B] hover:border-[#0359AE]/40 hover:text-[#0359AE]'
                 }`}
               >
-                <span
-                  className={`tabular-nums text-xs font-bold ${
-                    selected ? 'text-[#FB001F]' : 'text-[#5A6478]'
-                  }`}
-                >
-                  {stage.number}
-                </span>
-                <span className="mt-1.5 text-sm font-bold leading-snug text-[#023E7A]">
-                  {stage.title}
-                </span>
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="whitespace-nowrap">{mod.label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Below: Interactive Two-Column Content & Realistic Student Dashboard Preview */}
-        <motion.div
-          key={activeStage.id}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-          className="mt-6 grid items-center gap-8 rounded-2xl border border-[#DCE5F0] bg-white p-5 shadow-xs sm:p-8 lg:grid-cols-12"
-        >
-          {/* Left Column: Step Number, Small Supporting Icon, Exact Heading & Description */}
-          <div className="lg:col-span-4">
-            <div className="inline-flex items-center gap-2.5 rounded-xl border border-[#EAE1D2] bg-[#FAF7F2] px-3 py-1.5">
-              <StageIcon stageId={activeStage.id} />
-              <span className="tabular-nums text-xs font-bold text-[#FB001F]">
-                {activeStage.number}
-              </span>
+        {/* Single Two-Column Showcase: Module Info + ONE Dashboard Preview */}
+        <div className="mt-6 grid items-start gap-7 rounded-2xl border border-[#DCE5F0] bg-white p-5 shadow-xs sm:p-7 lg:grid-cols-12">
+          {/* Left Side — Selected Module Information */}
+          <motion.div
+            key={`info-${activeModule}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2 }}
+            className="lg:col-span-4"
+          >
+            <div className="inline-flex items-center gap-2 rounded-xl border border-[#EAE1D2] bg-[#FAF7F2] px-3 py-1.5 text-xs font-bold text-[#023E7A]">
+              <ActiveModuleIcon className="h-4 w-4 text-[#0359AE]" aria-hidden="true" />
+              <span>{activeModuleMeta.label}</span>
             </div>
 
-            <h4 className="mt-4 text-2xl font-bold leading-snug text-[#023E7A] sm:text-3xl">
-              {activeStage.title}
-            </h4>
+            <h3 className="mt-4 text-2xl font-bold text-[#023E7A] sm:text-3xl">
+              {activeModuleMeta.label}
+            </h3>
 
-            <p className="mt-4 text-base leading-relaxed text-[#5A6478] sm:text-lg">
-              {activeStage.description}
+            <p className="mt-3 text-sm leading-relaxed text-[#5A6478] sm:text-base">
+              {activeModuleMeta.summary}
             </p>
-          </div>
 
-          {/* Right Column: Large Realistic Student Dashboard Preview */}
+            {activeModule === 'home' ? (
+              /* Five Daily Journey Stages Incorporated Within Home as Compact Accordion */
+              <div className="mt-5 border-t border-[#EAE1D2] pt-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#023E7A]">
+                  {t.knowProgramme.dayTitle}
+                </p>
+                <div className="mt-2.5 space-y-1.5">
+                  {t.knowProgramme.stages.map((stage, idx) => {
+                    const isExpanded = selectedStageIdx === idx;
+                    return (
+                      <button
+                        key={stage.id}
+                        type="button"
+                        aria-expanded={isExpanded}
+                        onClick={() => setSelectedStageIdx(idx)}
+                        className={`w-full rounded-xl border px-3.5 py-2.5 text-start transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0359AE] ${
+                          isExpanded
+                            ? 'border-[#0359AE]/60 bg-[#FAF7F2] shadow-2xs'
+                            : 'border-[#EAE1D2] bg-white hover:border-[#0359AE]/30'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span
+                              className={`tabular-nums shrink-0 text-xs font-bold ${
+                                isExpanded ? 'text-[#FB001F]' : 'text-[#5A6478]'
+                              }`}
+                            >
+                              {stage.number}
+                            </span>
+                            <span className="text-xs font-bold leading-snug text-[#023E7A] sm:text-sm">
+                              {stage.title}
+                            </span>
+                          </div>
+                          <ChevronDown
+                            className={`h-4 w-4 shrink-0 text-[#5A6478] transition-transform duration-150 ${
+                              isExpanded ? 'rotate-180 text-[#0359AE]' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </div>
+                        {isExpanded && (
+                          <p className="mt-2 text-xs leading-relaxed text-[#5A6478]">
+                            {stage.description}
+                          </p>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <ul className="mt-5 space-y-2.5 border-t border-[#EAE1D2] pt-5">
+                {activeModuleMeta.highlights.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-xs text-[#1E2A3B] sm:text-sm">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#2E9B70]"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </motion.div>
+
+          {/* Right Side — ONE Large Student Dashboard Preview */}
           <div className="lg:col-span-8">
-            <StudentDashboardPreview
-              stageId={activeStage.id}
-              lang={lang}
-              previewLabel={t.gamification.previewLabel}
-            />
-          </div>
-        </motion.div>
+            <div className="rounded-2xl border border-[#DCE5F0] bg-[#EAE1D2]/45 p-2.5 sm:p-3.5">
+              <div className="overflow-hidden rounded-2xl border border-[#D8D1C5] bg-[#FAF7F0] shadow-md">
+                <div className="grid md:grid-cols-12">
+                  {/* Deep Forest-Green Sidebar */}
+                  <aside className="flex flex-col justify-between bg-[#1B4332] p-3.5 text-white md:col-span-4 lg:col-span-3">
+                    <div>
+                      <div className="flex items-start justify-between gap-2 border-b border-white/15 pb-3">
+                        <div className="min-w-0">
+                          <p className="whitespace-nowrap text-xs font-extrabold tracking-wide text-white">
+                            GOQii <span className="text-[#8CCB9B]">thriveCampus</span>
+                          </p>
+                          <p className="mt-0.5 text-[10px] leading-tight text-white/75">
+                            {isAr ? 'مدرسة كورال العالمية' : 'Coral International School'}
+                          </p>
+                        </div>
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-[10px] font-extrabold text-[#8CCB9B]">
+                          C
+                        </span>
+                      </div>
 
-        {/* Part B: Explore the thriveCampus Experience (6 Interactive Dashboard Modules) */}
-        <StudentDashboardShowcase lang={lang} />
+                      <nav
+                        aria-label={isAr ? 'قائمة لوحة الطالب' : 'Student dashboard menu'}
+                        className="mt-3 flex gap-1.5 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0"
+                      >
+                        {modules.map((mod) => {
+                          const Icon = mod.icon;
+                          const active = activeModule === mod.id;
+                          return (
+                            <button
+                              key={mod.id}
+                              type="button"
+                              onClick={() => setActiveModule(mod.id)}
+                              className={`flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-2 text-start text-xs transition-colors ${
+                                active
+                                  ? 'bg-white font-bold text-[#1B4332] shadow-2xs'
+                                  : 'font-medium text-white/80 hover:bg-white/10 hover:text-white'
+                              }`}
+                            >
+                              <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span className="whitespace-nowrap">{mod.label}</span>
+                            </button>
+                          );
+                        })}
+                      </nav>
+                    </div>
+
+                    <div className="mt-4 hidden items-center gap-2.5 rounded-xl bg-white/10 p-2.5 md:flex">
+                      <div
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${avatarThemes[avatarBgIndex].bg} ${avatarThemes[avatarBgIndex].text}`}
+                      >
+                        AK
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-white">
+                          {isAr ? 'أمينة خالد' : 'Amina K.'}
+                        </p>
+                        <p className="truncate text-[10px] text-white/75">
+                          {isAr ? 'الصف السابع · كورال' : 'Grade 7 · Coral'}
+                        </p>
+                      </div>
+                    </div>
+                  </aside>
+
+                  {/* Cream Main Dashboard Canvas */}
+                  <div className="p-3.5 sm:p-5 md:col-span-8 lg:col-span-9">
+                    <motion.div
+                      key={activeModule}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      {renderDashboardScreen()}
+                    </motion.div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#5A6478]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#0359AE]" aria-hidden="true" />
+                <span>{t.gamification.previewLabel}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

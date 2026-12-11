@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Database, EyeOff, FileCheck2, Lock, Shield, X } from 'lucide-react';
 import { Language } from '../types/programme';
-import { CONTENT } from '../data/content';
+import { ASSETS, CONTENT } from '../data/content';
+import { EditorialImage } from './EditorialImage';
 
 interface PrivacySectionProps {
   lang: Language;
@@ -78,6 +79,21 @@ export const PrivacySection: React.FC<PrivacySectionProps> = ({ lang }) => {
               </p>
             </motion.div>
           ))}
+
+          {/* 6th Grid Card — Parent-School Trust Visual */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.35, delay: 0.25 }}
+            className="aspect-[4/3] overflow-hidden rounded-2xl border border-[#DCE5F0] bg-white shadow-xs md:aspect-auto md:min-h-[140px]"
+          >
+            <EditorialImage
+              src={ASSETS.privacyTrust}
+              alt={t.privacy.imageAlt}
+              className="h-full w-full object-cover"
+            />
+          </motion.div>
         </div>
       </div>
 

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Award, BookOpen, CheckCircle2, Circle, Flame, Gift, Sparkles } from 'lucide-react';
 import { Language } from '../types/programme';
-import { CONTENT } from '../data/content';
+import { ASSETS, CONTENT } from '../data/content';
+import { EditorialImage } from './EditorialImage';
 
 interface GamificationSectionProps {
   lang: Language;
@@ -168,16 +169,35 @@ export const GamificationSection: React.FC<GamificationSectionProps> = ({ lang }
           </motion.div>
         </div>
 
-        {/* Warm Sand Beige Closing Strip */}
-        <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-[#DCE5F0] bg-white/85 px-6 py-6 text-center shadow-xs">
-          <div className="flex items-center gap-2.5 text-lg font-bold text-[#023E7A] sm:text-xl">
-            <BookOpen className="h-5 w-5 text-[#0359AE]" aria-hidden="true" />
-            <span>{t.gamification.stripCloseTitle}</span>
+        {/* Warm Sand Beige Closing Strip with Student Photography */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-50px' }}
+          transition={{ duration: 0.45 }}
+          className="mt-10 overflow-hidden rounded-2xl border border-[#DCE5F0] bg-white/90 shadow-xs"
+        >
+          <div className="grid items-center md:grid-cols-12">
+            <div className="aspect-video overflow-hidden bg-[#EAE1D2]/40 md:col-span-5 lg:col-span-4">
+              <EditorialImage
+                src={ASSETS.gamificationStudents}
+                alt={t.gamification.imageAlt}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="flex flex-col justify-center px-6 py-6 text-start sm:px-8 md:col-span-7 lg:col-span-8">
+              <div className="flex items-center gap-2.5 text-lg font-bold text-[#023E7A] sm:text-xl">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E7F0FD] text-[#0359AE]">
+                  <BookOpen className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span>{t.gamification.stripCloseTitle}</span>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-[#5A6478] sm:text-base">
+                {t.gamification.stripCloseSub}
+              </p>
+            </div>
           </div>
-          <p className="mt-1.5 text-sm text-[#5A6478] sm:text-base">
-            {t.gamification.stripCloseSub}
-          </p>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

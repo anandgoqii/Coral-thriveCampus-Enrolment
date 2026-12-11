@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { Building2, GraduationCap, HeartHandshake, Users } from 'lucide-react';
 import { Language } from '../types/programme';
 import { CONTENT } from '../data/content';
+import { EditorialImage } from './EditorialImage';
 
 interface AudienceSectionProps {
   lang: Language;
@@ -51,28 +52,38 @@ export const AudienceSection: React.FC<AudienceSectionProps> = ({ lang }) => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.4, delay: idx * 0.06 }}
-              className="flex flex-col rounded-2xl border border-[#DCE5F0] bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0359AE]/35 hover:shadow-md"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-[#DCE5F0] bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0359AE]/35 hover:shadow-md"
             >
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-bold tracking-wide text-[#FB001F]">
-                  {item.role}
-                </span>
-                <div
-                  className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-                    accentMap[item.accent]
-                  }`}
-                >
-                  {icons[idx]}
-                </div>
+              <div className="aspect-video overflow-hidden bg-[#EAE1D2]/40">
+                <EditorialImage
+                  src={item.image}
+                  alt={item.imageAlt}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
               </div>
 
-              <h3 className="mt-5 text-lg font-bold leading-snug text-[#023E7A]">
-                {item.title}
-              </h3>
+              <div className="flex flex-1 flex-col p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-bold tracking-wide text-[#FB001F]">
+                    {item.role}
+                  </span>
+                  <div
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                      accentMap[item.accent]
+                    }`}
+                  >
+                    {icons[idx]}
+                  </div>
+                </div>
 
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-[#5A6478]">
-                {item.description}
-              </p>
+                <h3 className="mt-4 text-lg font-bold leading-snug text-[#023E7A]">
+                  {item.title}
+                </h3>
+
+                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[#5A6478]">
+                  {item.description}
+                </p>
+              </div>
             </motion.article>
           ))}
         </div>
